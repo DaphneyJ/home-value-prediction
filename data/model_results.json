@@ -1,0 +1,63 @@
+{
+    "metrics": {
+      "model": "XGBoost",
+      "timestamp": "2025-10-19T20:00:00Z",
+      "r2": 0.842,
+      "rmse": 23450.73,
+      "mae": 17230.41,
+      "n_samples": 18250,
+      "train_test_split": {
+        "train_size": 0.8,
+        "test_size": 0.2
+      }
+    },
+    "feature_importance": [
+      {
+        "feature": "sqft",
+        "mean_abs_shap": 0.2213,
+        "direction": "positive",
+        "description": "Larger homes generally correspond to higher prices."
+      },
+      {
+        "feature": "bed",
+        "mean_abs_shap": 0.1189,
+        "direction": "positive",
+        "description": "Additional bedrooms tend to increase property value."
+      },
+      {
+        "feature": "bath",
+        "mean_abs_shap": 0.0821,
+        "direction": "positive",
+        "description": "More bathrooms show moderate positive price influence."
+      },
+      {
+        "feature": "acre_lot",
+        "mean_abs_shap": 0.0412,
+        "direction": "positive",
+        "description": "Bigger lot size correlates slightly with higher price."
+      },
+      {
+        "feature": "population",
+        "mean_abs_shap": 0.0124,
+        "direction": "mixed",
+        "description": "High-density areas show variable price effects."
+      }
+    ],
+    "residual_analysis": {
+      "mean_error": 120.53,
+      "std_dev_error": 14500.17,
+      "max_error": 72000.85,
+      "notes": "Residuals are symmetrically distributed with slight right skew."
+    },
+    "model_summary": {
+      "library": "xgboost==2.1.0",
+      "target_variable": "price",
+      "features_used": ["bed", "bath", "acre_lot", "sqft", "population"],
+      "feature_engineering_notes": [
+        "Removed extreme outliers above $2M.",
+        "Applied log-transform on price for stability.",
+        "Scaled continuous variables using MinMaxScaler."
+      ]
+    }
+}
+  

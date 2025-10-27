@@ -1,0 +1,88 @@
+# -----------------
+# OS / editors
+# -----------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+.history/
+
+# -----------------
+# Python build & cache
+# -----------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# -----------------
+# Virtual envs / tooling caches
+# -----------------
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.conda-env/
+.nox/
+.tox/
+
+# Linters / type checkers / formatters
+.mypy_cache/
+.pytype/
+.pyre/
+.ruff_cache/
+
+# General caches
+.cache/
+
+# -----------------
+# Tests & coverage
+# -----------------
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+pytestdebug.log
+
+# Common test artifacts (keep if you create these)
+test-output/
+tests/artifacts/
+tests/screenshots/
+screenshots/
+reports/
+
+# -----------------
+# Notebooks
+# -----------------
+.ipynb_checkpoints/
+
+# -----------------
+# App / local env
+# -----------------
+.env
+.env.*
+*.log
+
+# -----------------
+# Data
+# -----------------
+# Ignore large/local datasets by default…
+data/*
+# …but keep small fixtures you run tests with:
+!data/*_short.csv
+!data/model_results.json
+# (and keep a readme if you add one)
+!data/README.md
