@@ -41,7 +41,6 @@ def _validate_zip(v: str):
 
 # ---------------------------------------------------------------------
 # FINAL merged listing used by the app (no normalization)
-# NOTE: Uses the "cleaned" names: sqft, lot_sqft
 # ---------------------------------------------------------------------
 class Listing(BaseModel):
     model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
@@ -85,7 +84,7 @@ class Listing(BaseModel):
     def _v_date(cls, v): return _coerce_date(v)
 
 # ---------------------------------------------------------------------
-# Cleaned CSV row: EXACT disk schema (no renames)
+# Cleaned CSV row: EXACT disk schema
 # price,bed,bath,sqft,latitude,longitude,bed_x_bath,population,lot_sqft
 # ---------------------------------------------------------------------
 class CleanedRecord(BaseModel):
@@ -114,7 +113,7 @@ class CleanedRecord(BaseModel):
     def _v_floats(cls, v): return _coerce_float(v)
 
 # ---------------------------------------------------------------------
-# Housing CSV row: EXACT disk schema you specified
+# Housing CSV row: EXACT disk schema
 # brokered_by,status,price,bed,bath,acre_lot,street,city,state,zip_code,house_size,prev_sold_date
 # ---------------------------------------------------------------------
 class HousingRecord(BaseModel):
