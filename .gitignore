@@ -79,10 +79,9 @@ reports/
 # -----------------
 # Data
 # -----------------
-# Ignore large/local datasets by default…
+# Ignore large/local datasets by default
 data/*
-# …but keep small fixtures you run tests with:
+# keep small fixtures to run tests with: 
 !data/*_short.csv
 !data/model_results.json
-# (and keep a readme if you add one)
 !data/README.md
