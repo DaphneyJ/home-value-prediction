@@ -52,8 +52,8 @@ Source Location for all files related CSE 6242 Group Project
 * No missing values
 * bed $\ge$ 0, bath $\ge$ 0, sqft > 0, price > 0
 * bed_x_bath $\ge$ bed, bath_per_bed $\le$ 1
-## 6. Final Table Description
 
+## 5. Final Table Description
 
 | Column       | Type     | Description                |
 | ------------ | -------- | -------------------------- |
