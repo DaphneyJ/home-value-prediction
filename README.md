@@ -58,13 +58,14 @@ Source Location for all files related CSE 6242 Group Project
 | Column       | Type     | Description                |
 | ------------ | -------- | -------------------------- |
 | price        | float    | Sold price                 |
-| bed          | int      | Number of bedrooms         |
-| bath         | int      | Number of bathrooms        |
+| bed          | float    | Number of bedrooms         |
+| bath         | float    | Number of bathrooms        |
 | sqft         | float    | Living area in square feet |
 | latitude     | float    | Latitude coordinate        |
 | longitude    | float    | Longitude coordinate       |
-| city         | category | City name                  |
-| state        | category | State name                 |
+| city         | string   | City name                  |
+| state        | string   | State name                 |
 | bed_x_bath   | float    | Interaction: `bed * bath`  |
 | population   | int      | Zip population             |
+| lot_sqft     | float    | Lot size in square feet    |
 | bath_per_bed | float    | Ratio: `bath / bed`        |
