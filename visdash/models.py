@@ -119,35 +119,49 @@ class CleanedRecord(BaseModel):
 class HousingRecord(BaseModel):
     model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
 
+    # Come back to this
+    # brokered_by: Optional[str] = None
+    # status: Literal["for_sale", "pending", "sold"] = "for_sale"
+    # price: int
+    # bed: int
+    # bath: float
+    # acre_lot: float
+    # street: Optional[str] = None
+    # city: str
+    # state: str
+    # zip_code: str
+    # house_size: int
+    # prev_sold_date: Optional[dt.date] = None
     brokered_by: Optional[str] = None
-    status: Literal["for_sale", "pending", "sold"] = "for_sale"
-    price: int
-    bed: int
-    bath: float
-    acre_lot: float
+    status: Optional[str] = None
+    price: Optional[float] = None
+    bed: Optional[float] = None
+    bath: Optional[float] = None
+    acre_lot: Optional[float] = None
     street: Optional[str] = None
-    city: str
-    state: str
-    zip_code: str
-    house_size: int
-    prev_sold_date: Optional[dt.date] = None
+    city: Optional[str] = None
+    state: Optional[str] = None
+    zip_code: Optional[str] = None
+    house_size: Optional[float] = None
+    prev_sold_date: Optional[str] = None
 
-    @field_validator("price", mode="before")
-    @classmethod
-    def _v_price(cls, v): return _coerce_price(v)
+    # MAKE SURE TO COME BACK TO THIS IN FINAL IMPLEMENTATION
+    # @field_validator("price", mode="before")
+    # @classmethod
+    # def _v_price(cls, v): return _coerce_price(v)
 
-    @field_validator("bed", "house_size", mode="before")
-    @classmethod
-    def _v_ints(cls, v): return _coerce_int(v)
+    # @field_validator("bed", "house_size", mode="before")
+    # @classmethod
+    # def _v_ints(cls, v): return _coerce_int(v)
 
-    @field_validator("bath", "acre_lot", mode="before")
-    @classmethod
-    def _v_floats(cls, v): return _coerce_float(v)
+    # @field_validator("bath", "acre_lot", mode="before")
+    # @classmethod
+    # def _v_floats(cls, v): return _coerce_float(v)
 
-    @field_validator("zip_code")
-    @classmethod
-    def _v_zip(cls, v): return _validate_zip(v)
+    # @field_validator("zip_code")
+    # @classmethod
+    # def _v_zip(cls, v): return _validate_zip(v)
 
-    @field_validator("prev_sold_date", mode="before")
-    @classmethod
-    def _v_date(cls, v): return _coerce_date(v)
+    # @field_validator("prev_sold_date", mode="before")
+    # @classmethod
+    # def _v_date(cls, v): return _coerce_date(v)

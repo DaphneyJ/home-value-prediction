@@ -57,7 +57,7 @@ coverage.xml
 htmlcov/
 pytestdebug.log
 
-# Common test artifacts (keep if you create these)
+# Common test artifacts
 test-output/
 tests/artifacts/
 tests/screenshots/
@@ -81,7 +81,11 @@ reports/
 # -----------------
 # Ignore large/local datasets by default
 data/*
-# keep small fixtures to run tests with: 
+
+# Keep small fixtures and metadata
 !data/*_short.csv
 !data/model_results.json
 !data/README.md
+
+# Explicitly ignore large files
+data/*_large.*
