@@ -9,12 +9,10 @@ from .keys import composite_key
 from .config import CLEANED_PATH, HOUSING_PATH, MODEL_JSON_PATH
 import polars as pl
 
-# Module logger (for normal logs)
 logger = logging.getLogger(__name__)
 
 # Treat these as “missing”
 _MISSING_TOKENS = {"", "nan", "na", "none", "null"}
-
 _PARQUET_SUFFIX = ".fast.parquet"
 
 def _cache_path_for(csv_path: str) -> Path:
@@ -30,25 +28,19 @@ def load_cleaned_csv(path: str = CLEANED_PATH) -> list[CleanedRecord]:
 
 def load_housing_csv(path: str = HOUSING_PATH) -> list[HousingRecord]:
     """
-    Ultra-fast loader:
-      • Uses Polars lazy scanning
-      • Vectorized drop + filter
-      • Auto Parquet caching with timestamp check
+    Fast loader with optional caching.
     """
     cache_path = _cache_path_for(path)
     csv_path = Path(path)
 
-    # --- Fast path: reuse cache if still valid ---
     if cache_path.exists() and cache_path.stat().st_mtime > csv_path.stat().st_mtime:
         logger.info(f"Using cached Parquet {cache_path}")
-        # Return raw dicts instead of validating every row
         records = pl.read_parquet(cache_path).to_dicts()
         for r in records[:100]:
             HousingRecord.model_validate(r)
         return records
 
-
-    required = ["price", "bed", "bath", "acre_lot", "house_size", "city", "state", "zip_code"]
+    # Lazy load using Polars
     lf = pl.scan_csv(
         path,
         null_values=list(_MISSING_TOKENS),
@@ -56,21 +48,22 @@ def load_housing_csv(path: str = HOUSING_PATH) -> list[HousingRecord]:
         infer_schema_length=5000,
     )
 
-    # Filter before collect
-    lf = lf.filter(
-        pl.all_horizontal([
-            pl.col("price").is_not_null(),
-            pl.col("bed").is_not_null(),
-            pl.col("bath").is_not_null(),
-            pl.col("acre_lot").is_not_null(),
-            pl.col("house_size").is_not_null(),
-            pl.col("city").is_not_null(),
-            pl.col("state").is_not_null(),
-            pl.col("zip_code").is_not_null(),
-            (pl.col("price").cast(pl.Float64) > 0),
-        ])
-    )
+    # Commented out filtering for debugging large datasets
+    # lf = lf.filter(
+    #     pl.all_horizontal([
+    #         pl.col("price").is_not_null(),
+    #         pl.col("bed").is_not_null(),
+    #         pl.col("bath").is_not_null(),
+    #         pl.col("acre_lot").is_not_null(),
+    #         pl.col("house_size").is_not_null(),
+    #         pl.col("city").is_not_null(),
+    #         pl.col("state").is_not_null(),
+    #         pl.col("zip_code").is_not_null(),
+    #         (pl.col("price").cast(pl.Float64) > 0),
+    #     ])
+    # )
 
+    # Collect everything directly (streaming = faster)
     df = (
         lf.select([
             pl.col("price").cast(pl.Float64),
@@ -94,14 +87,14 @@ def load_housing_csv(path: str = HOUSING_PATH) -> list[HousingRecord]:
         .collect(streaming=True)
     )
 
-    df = df.filter(pl.col("zip_code").str.len_chars() >= 5)
+    # Commented out zip filter
+    # df = df.filter(pl.col("zip_code").str.len_chars() >= 5)
 
-    logger.info(f"Loaded and validated {df.height:,} housing rows from {path}")
+    logger.info(f"Loaded {df.height:,} housing rows from {path}")
     df.write_parquet(cache_path)
     logger.info(f"Cached {df.height:,} rows to {cache_path}")
 
     return [HousingRecord.model_validate(r) for r in df.to_dicts()]
-
 
 
 def merge_cleaned_housing(cleaned: list[CleanedRecord], housing: list[HousingRecord]) -> list[Listing]:
