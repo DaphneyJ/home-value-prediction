@@ -1,0 +1,10 @@
+cse6242/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+*.sqlite3
+.DS_Store
+.ipynb_checkpoints/
