@@ -7,7 +7,7 @@ from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import mean_squared_error, root_mean_squared_error, mean_absolute_error, r2_score
 
 class DataPipeline:
-    def __init__(self, data_path="HousingData/final_clean_data.csv"): #'/realtor-data.zip.csv.zip'
+    def __init__(self, data_path="HousingData/final_clean_data.zip"): #'/realtor-data.zip.csv.zip'
         self.data_path = data_path
         self.df = None
         self.X_train = None
@@ -19,7 +19,7 @@ class DataPipeline:
         self.model_type = None
         
     def load_data(self, use_sample=False):
-        self.df = pd.read_csv(self.data_path)  #compression='zip'
+        self.df = pd.read_csv(self.data_path, compression='zip')  
         print("Data Shape:", self.df.shape)
         print("Column Names:", list(self.df.columns))
         print("\nData Types\n:", self.df.dtypes)
