@@ -4,10 +4,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler, StandardScaler, OneHotEncoder
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+import xgboost as xgb
+from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import mean_squared_error, root_mean_squared_error, mean_absolute_error, r2_score
 
+
 class DataPipeline:
-    def __init__(self, data_path="HousingData/final_clean_data.zip"): #'/realtor-data.zip.csv.zip'
+    def __init__(self, data_path="HousingData/final_clean_data.zip"): 
         self.data_path = data_path
         self.df = None
         self.X_train = None
@@ -17,6 +20,9 @@ class DataPipeline:
         self.stats = None
         self.model = None
         self.model_type = None
+        self.best_parameters = None
+        self.residuals = None
+        self.y_pred = None
         
     def load_data(self, use_sample=False):
         self.df = pd.read_csv(self.data_path, compression='zip')  
@@ -25,6 +31,7 @@ class DataPipeline:
         print("\nData Types\n:", self.df.dtypes)
         print("\nFirst few rows:")
         display(self.df.head())
+        
         if use_sample:
             self.df = self.df.sample(5000)
             print("\nSample df Shape:", self.df.shape)
@@ -54,7 +61,8 @@ class DataPipeline:
     def split_data(self, X, y, split=0.8, random_state=1):
         self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
             X, y, train_size=split, random_state=random_state)
-        print("Split Training:", split)
+        print("Training Split:", split)
+        print("Train size:", len(self.X_train), "Test size:", len(self.X_test))
         return self.X_train, self.X_test, self.y_train, self.y_test
     
     def save_data(self):
@@ -98,19 +106,59 @@ class DataPipeline:
         # XGBoost 
         elif model_type == 'xgboost':
             if tune_params:
-                self.model = self._train_xgboost_tuned()
+                print("xboost parameter tuning...")
+                param_grid = {
+                    'n_estimators': [50, 100, 200],
+                    'learning_rate': [0.01, 0.1],
+                    'max_depth': [3, 6, 9],
+                    'subsample': [0.7, 1.0],
+                    'colsample_bytree': [0.7, 1.0],
+                    'gamma': [0, 0.1],
+                }
+                
+                grid_search = GridSearchCV(
+                    estimator=xgb.XGBRegressor(objective='reg:squarederror', 
+                                               tree_method='hist', random_state=23),
+                    param_grid=param_grid,
+                    scoring='neg_root_mean_squared_error',
+                    cv=5,
+                    n_jobs=-1,
+                    verbose=1)
+                
+                grid_search.fit(self.X_train, self.y_train)
+                print(f"\nBest parameters: {grid_search.best_params_}")
+                print(f"Best CV RMSE: {np.sqrt(-grid_search.best_score_):.2f}")
+                self.best_parameters = grid_search.best_estimator_
+                self.model = grid_search.best_estimator_
             else:
-                self.model = self._train_xgboost_default()
+                self.model = xgb.XGBRegressor(
+                    objective='reg:squarederror',
+                    tree_method='hist',
+                    n_estimators=100,
+                    learning_rate=0.1,
+                    max_depth=6,
+                    random_state=23
+                ).fit(self.X_train, self.y_train)
+                
+        # elif model_type == 'xgboost':
+        #     if tune_params:
+        #         self.model = self.train_xgboost_tuned()
+        #     else:
+        #         self.model = self.train_xgboost_default()
                 
         elif model_type == 'linear':
             self.model = LinearRegression().fit(self.X_train, self.y_train)
         else:
             raise ValueError("Invalid model type")
-    
+
         self.model_type = model_type
         y_pred = self.model.predict(self.X_test)
+        self.y_pred = y_pred
+        
+        self.residuals = self.y_test.values - y_pred
         self._evaluate_model(y_pred)
         return y_pred
+        
     
     def _evaluate_model(self, y_pred):
         mse = mean_squared_error(self.y_test, y_pred)
@@ -124,6 +172,20 @@ class DataPipeline:
         
         self.last_metrics = {'rmse': rmse, 'mae': mae,'r2': r2, 
                              'mse': mse, 'model_type': self.model_type}
+        
+    def get_feature_importance(self, top_n=10):
+        if not hasattr(self.model, 'feature_importances_'):
+            print(f"{self.model_type} feature importance not suported")
+            return None
+        
+        feature_importance = pd.DataFrame({
+            'feature': self.X_train.columns,
+            'importance': self.model.feature_importances_
+        }).sort_values('importance', ascending=False).head(top_n)
+        
+        print(f"\nTop {top_n} Features ({self.model_type}):")
+        print(feature_importance.to_string(index=False))    
+        return feature_importance
     
     def run_pipeline(self, use_sample=False, model_type='random_forest', tune_params=False, save_output=False):
         self.load_data(use_sample=use_sample)
@@ -133,7 +195,8 @@ class DataPipeline:
         if save_output:
             self.save_data()
         
-        predictions = self.fit_model(model_type=model_type)
+        predictions = self.fit_model(model_type=model_type, tune_params=tune_params)
+        self.get_feature_importance()
         return self.stats, self.X_train, self.X_test, self.y_train, self.y_test
 
 
