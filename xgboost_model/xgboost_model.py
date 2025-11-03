@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import xgboost as xgb
 import zipfile
+import json
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     root_mean_squared_error, 
@@ -111,7 +112,8 @@ class HousingPriceXGBoostModel:
             param_grid=param_grid,
             scoring='neg_root_mean_squared_error',
             cv=5,
-            verbose=1
+            verbose=1,
+            n_jobs=8
         )
         grid_search.fit(
             X, 
@@ -127,24 +129,24 @@ class HousingPriceXGBoostModel:
             "metrics": {
                 "model": "XGBoost",
                 "timestamp": pd.Timestamp.now().isoformat(),
-                "r2": self.r2,
-                "rmse": self.rmse,
-                "mae": self.mae,
-                "n_samples": self.n_samples,
+                "r2": float(self.r2),
+                "rmse": float(self.rmse),
+                "mae": float(self.mae),
+                "n_samples": int(self.n_samples),
                 "train_test_split": {
-                    "train_size": 1 - self.test_size,
-                    "test_size": self.test_size
+                    "train_size": float(1 - self.test_size),
+                    "test_size": float(self.test_size)
                 }
             },
             "feature_importance": [],
             "residual_analysis": {
-                "mean_error": np.mean(self.residuals),
-                "std_dev_error": np.std(self.residuals),
-                "max_error": np.max(np.abs(self.residuals)),
+                "mean_error": float(np.mean(self.residuals)),
+                "std_dev_error": float(np.std(self.residuals)),
+                "max_error": float(np.max(np.abs(self.residuals))),
                 "notes": "TBD"
             },
             "model_summary": {
-                "library": "xgboost=={xgb.__version__}",
+                "library": f"xgboost=={xgb.__version__}",
                 "target_variable": "price",
                 "features_used": self.X.columns.tolist(),
                 "feature_engineering_notes": [
@@ -163,7 +165,7 @@ class HousingPriceXGBoostModel:
         ):
             shap_values.append({
                 "feature": feature,
-                "mean_abs_shap": importance,
+                "mean_abs_shap": float(importance),
                 "direction": direction,
                 "description": "TBD"
             })
@@ -172,13 +174,14 @@ class HousingPriceXGBoostModel:
         return
 
     def finalize_model(self, save_path="model_results.json"):
-        if self.model is None and not hasattr(self, 'best_parameters'):
+        if self.model is None:
             raise ValueError("Model has not been trained yet.")
-        if hasattr(self, 'best_parameters') and self.best_parameters is not None:
-            self.best_parameters.save_model(save_path)
-        else:
-            self.model.save_model(save_path)
-        print(f"Model saved to {save_path}")
+        elif not hasattr(self, 'summary'):
+            raise ValueError("Model summary has not been formulated yet.")
+        with open(save_path, 'w') as f:
+            json.dump(self.summary, f, indent=4)
+        print(f"Model summary saved to {save_path}")
+        return
 
 # Flow of the model execution:
 if __name__ == "__main__":
