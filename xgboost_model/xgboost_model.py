@@ -165,7 +165,7 @@ class HousingPriceXGBoostModel:
         ):
             shap_values.append({
                 "feature": feature,
-                "mean_abs_shap": float(importance),
+                "mean_shap": float(importance),
                 "direction": direction,
                 "description": "TBD"
             })
