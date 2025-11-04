@@ -1,6 +1,8 @@
 import pandas as pd
 import numpy as np
 import xgboost as xgb
+import zipfile
+import json
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     root_mean_squared_error, 
@@ -19,7 +21,8 @@ class HousingPriceXGBoostModel:
         self.random_state = 23
         self.parameters = {
             'objective': 'reg:squarederror',
-            'tree_method': 'gpu_hist',
+            'tree_method': 'hist',
+            'eval_metric': "rmse"
         }
         self.param_grid = {
             'n_estimators': [50, 100, 200],
@@ -66,18 +69,17 @@ class HousingPriceXGBoostModel:
         return dtrain, dtest
 
     def train(self, X_train, y_train):
-        self.model = xgb.XGBRegressor(**self.parameters)
+        self.model = xgb.XGBRegressor(**self.parameters, enable_categorical=True)
         self.model.fit(
             X_train, 
-            y_train, 
-            eval_metric="rmse"
+            y_train
             )
         return self.model
 
     def prediction(self, X):
         if self.model is None:
             raise ValueError("Model has not been trained yet.")
-        if self.best_parameters is not None:
+        if hasattr(self, 'best_parameters') and self.best_parameters is not None:
             return self.best_parameters.predict(X)
         return self.model.predict(X)
 
@@ -106,11 +108,12 @@ class HousingPriceXGBoostModel:
 
     def hyperparameter_tuning(self, X, y, param_grid):
         grid_search = GridSearchCV(
-            estimator=xgb.XGBRegressor(**self.parameters),
+            estimator=xgb.XGBRegressor(**self.parameters, enable_categorical=True),
             param_grid=param_grid,
             scoring='neg_root_mean_squared_error',
             cv=5,
-            verbose=1
+            verbose=1,
+            n_jobs=8
         )
         grid_search.fit(
             X, 
@@ -126,24 +129,24 @@ class HousingPriceXGBoostModel:
             "metrics": {
                 "model": "XGBoost",
                 "timestamp": pd.Timestamp.now().isoformat(),
-                "r2": self.r2,
-                "rmse": self.rmse,
-                "mae": self.mae,
-                "n_samples": self.n_samples,
+                "r2": float(self.r2),
+                "rmse": float(self.rmse),
+                "mae": float(self.mae),
+                "n_samples": int(self.n_samples),
                 "train_test_split": {
-                    "train_size": 1 - self.test_size,
-                    "test_size": self.test_size
+                    "train_size": float(1 - self.test_size),
+                    "test_size": float(self.test_size)
                 }
             },
             "feature_importance": [],
             "residual_analysis": {
-                "mean_error": np.mean(self.residuals),
-                "std_dev_error": np.std(self.residuals),
-                "max_error": np.max(np.abs(self.residuals)),
+                "mean_error": float(np.mean(self.residuals)),
+                "std_dev_error": float(np.std(self.residuals)),
+                "max_error": float(np.max(np.abs(self.residuals))),
                 "notes": "TBD"
             },
             "model_summary": {
-                "library": "xgboost=={xgb.__version__}",
+                "library": f"xgboost=={xgb.__version__}",
                 "target_variable": "price",
                 "features_used": self.X.columns.tolist(),
                 "feature_engineering_notes": [
@@ -162,7 +165,7 @@ class HousingPriceXGBoostModel:
         ):
             shap_values.append({
                 "feature": feature,
-                "mean_abs_shap": importance,
+                "mean_abs_shap": float(importance),
                 "direction": direction,
                 "description": "TBD"
             })
@@ -171,21 +174,24 @@ class HousingPriceXGBoostModel:
         return
 
     def finalize_model(self, save_path="model_results.json"):
-        if self.model is None and self.best_parameters is None:
+        if self.model is None:
             raise ValueError("Model has not been trained yet.")
-        if self.best_parameters is None:
-            raise ValueError("No tuned model available to save.")
-        else:
-            self.best_parameters.save_model(save_path)
-        print(f"Model saved to {save_path}")
+        elif not hasattr(self, 'summary'):
+            raise ValueError("Model summary has not been formulated yet.")
+        with open(save_path, 'w') as f:
+            json.dump(self.summary, f, indent=4)
+        print(f"Model summary saved to {save_path}")
+        return
 
-# Pipeline execution:
+# Flow of the model execution:
 if __name__ == "__main__":
     # Load data
-    df = pd.read_csv("realtor-data.zip.csv.zip", compression="zip")
+    with zipfile.ZipFile('data.zip', 'r') as zip_file:
+        with zip_file.open('Data/final_clean_data.csv') as csv_file:
+            df = pd.read_csv(csv_file)
 
     # Specify categorical columns
-    categorical_columns = ['status', 'city', 'state', 'zip_code'] # Need to figure previous sold date out
+    categorical_columns = ['city', 'state']
 
     # Initialize model
     model = HousingPriceXGBoostModel()
@@ -199,24 +205,21 @@ if __name__ == "__main__":
     # 3. Split data
     X_train, X_test, y_train, y_test = model.split_data()
 
-    # 4. Create regression matrices
-    dtrain, dtest = model.create_regression_matrices(X_train, X_test, y_train, y_test)
-
-    # 5. Train model
+    # 4. Train model
     model.train(X_train, y_train)
 
-    # 6. Make predictions
+    # 5. Make predictions
     y_pred = model.prediction(X_test)
 
-    # 7. Evaluate model
+    # 6. Evaluate model
     model.evaluate(y_test, y_pred)
 
-    # 8. Hyperparameter tuning
+    # 7. Hyperparameter tuning
     model.hyperparameter_tuning(X, y, model.param_grid)
 
-    # 9. Evaluate tuned model
+    # 8. Evaluate tuned model
     y_pred_tuned = model.prediction(X_test)
     model.evaluate(y_test, y_pred_tuned)
 
-    # 10. Export model for deployment
+    # 9. Export model for deployment
     model.finalize_model("model_results.json")
