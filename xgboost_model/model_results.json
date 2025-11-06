@@ -1,7 +1,7 @@
 {
     "metrics": {
         "model": "XGBoost",
-        "timestamp": "2025-11-02T19:46:53.863806",
+        "timestamp": "2025-11-06T16:50:01.230826",
         "r2": 0.8121137430744689,
         "rmse": 93678.12010412727,
         "mae": 68089.06206627771,
@@ -14,67 +14,67 @@
     "feature_importance": [
         {
             "feature": "bed",
-            "mean_abs_shap": 0.0012405695160850883,
+            "mean_shap": 0.0012405695160850883,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "bath",
-            "mean_abs_shap": 0.1676514744758606,
+            "mean_shap": 0.1676514744758606,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "sqft",
-            "mean_abs_shap": 0.07062739878892899,
+            "mean_shap": 0.07062739878892899,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "latitude",
-            "mean_abs_shap": 0.07073316723108292,
+            "mean_shap": 0.07073316723108292,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "longitude",
-            "mean_abs_shap": 0.05702628940343857,
+            "mean_shap": 0.05702628940343857,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "city",
-            "mean_abs_shap": 0.04964907467365265,
+            "mean_shap": 0.04964907467365265,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "state",
-            "mean_abs_shap": 0.49450600147247314,
+            "mean_shap": 0.49450600147247314,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "bed_x_bath",
-            "mean_abs_shap": 0.04139084368944168,
+            "mean_shap": 0.04139084368944168,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "population",
-            "mean_abs_shap": 0.009701580740511417,
+            "mean_shap": 0.009701580740511417,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "lot_sqft",
-            "mean_abs_shap": 0.0033193386625498533,
+            "mean_shap": 0.0033193386625498533,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "bath_per_bed",
-            "mean_abs_shap": 0.034154217690229416,
+            "mean_shap": 0.034154217690229416,
             "direction": "positive",
             "description": "TBD"
         }
@@ -86,7 +86,7 @@
         "notes": "TBD"
     },
     "model_summary": {
-        "library": "xgboost==3.1.0",
+        "library": "xgboost==3.1.1",
         "target_variable": "price",
         "features_used": [
             "bed",
