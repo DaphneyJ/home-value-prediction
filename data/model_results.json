@@ -1,63 +1,110 @@
 {
-    "metrics": {
+  "metrics": {
       "model": "XGBoost",
-      "timestamp": "2025-10-19T20:00:00Z",
-      "r2": 0.842,
-      "rmse": 23450.73,
-      "mae": 17230.41,
-      "n_samples": 18250,
+      "timestamp": "2025-11-02T19:46:53.863806",
+      "r2": 0.8121137430744689,
+      "rmse": 93678.12010412727,
+      "mae": 68089.06206627771,
+      "n_samples": 118636,
       "train_test_split": {
-        "train_size": 0.8,
-        "test_size": 0.2
+          "train_size": 0.8,
+          "test_size": 0.2
       }
-    },
-    "feature_importance": [
+  },
+  "feature_importance": [
       {
-        "feature": "sqft",
-        "mean_abs_shap": 0.2213,
-        "direction": "positive",
-        "description": "Larger homes generally correspond to higher prices."
+          "feature": "bed",
+          "mean_abs_shap": 0.0012405695160850883,
+          "direction": "positive",
+          "description": "TBD"
       },
       {
-        "feature": "bed",
-        "mean_abs_shap": 0.1189,
-        "direction": "positive",
-        "description": "Additional bedrooms tend to increase property value."
+          "feature": "bath",
+          "mean_abs_shap": 0.1676514744758606,
+          "direction": "positive",
+          "description": "TBD"
       },
       {
-        "feature": "bath",
-        "mean_abs_shap": 0.0821,
-        "direction": "positive",
-        "description": "More bathrooms show moderate positive price influence."
+          "feature": "sqft",
+          "mean_abs_shap": 0.07062739878892899,
+          "direction": "positive",
+          "description": "TBD"
       },
       {
-        "feature": "acre_lot",
-        "mean_abs_shap": 0.0412,
-        "direction": "positive",
-        "description": "Bigger lot size correlates slightly with higher price."
+          "feature": "latitude",
+          "mean_abs_shap": 0.07073316723108292,
+          "direction": "positive",
+          "description": "TBD"
       },
       {
-        "feature": "population",
-        "mean_abs_shap": 0.0124,
-        "direction": "mixed",
-        "description": "High-density areas show variable price effects."
+          "feature": "longitude",
+          "mean_abs_shap": 0.05702628940343857,
+          "direction": "positive",
+          "description": "TBD"
+      },
+      {
+          "feature": "city",
+          "mean_abs_shap": 0.04964907467365265,
+          "direction": "positive",
+          "description": "TBD"
+      },
+      {
+          "feature": "state",
+          "mean_abs_shap": 0.49450600147247314,
+          "direction": "positive",
+          "description": "TBD"
+      },
+      {
+          "feature": "bed_x_bath",
+          "mean_abs_shap": 0.04139084368944168,
+          "direction": "positive",
+          "description": "TBD"
+      },
+      {
+          "feature": "population",
+          "mean_abs_shap": 0.009701580740511417,
+          "direction": "positive",
+          "description": "TBD"
+      },
+      {
+          "feature": "lot_sqft",
+          "mean_abs_shap": 0.0033193386625498533,
+          "direction": "positive",
+          "description": "TBD"
+      },
+      {
+          "feature": "bath_per_bed",
+          "mean_abs_shap": 0.034154217690229416,
+          "direction": "positive",
+          "description": "TBD"
       }
-    ],
-    "residual_analysis": {
-      "mean_error": 120.53,
-      "std_dev_error": 14500.17,
-      "max_error": 72000.85,
-      "notes": "Residuals are symmetrically distributed with slight right skew."
-    },
-    "model_summary": {
-      "library": "xgboost==2.1.0",
+  ],
+  "residual_analysis": {
+      "mean_error": 207.60558425562223,
+      "std_dev_error": 93677.89006038019,
+      "max_error": 730617.78125,
+      "notes": "TBD"
+  },
+  "model_summary": {
+      "library": "xgboost==3.1.0",
       "target_variable": "price",
-      "features_used": ["bed", "bath", "acre_lot", "sqft", "population"],
+      "features_used": [
+          "bed",
+          "bath",
+          "sqft",
+          "latitude",
+          "longitude",
+          "city",
+          "state",
+          "bed_x_bath",
+          "population",
+          "lot_sqft",
+          "bath_per_bed"
+      ],
       "feature_engineering_notes": [
-        "Removed extreme outliers above $2M.",
-        "Applied log-transform on price for stability.",
-        "Scaled continuous variables using MinMaxScaler."
+          "Removed extreme outliers above $2M.",
+          "Applied log-transform on price for stability.",
+          "Scaled continuous variables using MinMaxScaler."
       ]
-    }
+  }
 }
-  
