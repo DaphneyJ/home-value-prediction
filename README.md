@@ -2,13 +2,13 @@
 Source Location for all files related CSE 6242 Group Project
 # Real Estate Visualization Prototype
 
-This visualization prototype is a data-driven dashboard built with Dash and Plotly to explore trends in the U.S. real estate market. It integrates two primary sources, cleaned_data_short.csv and housing_data_short.csv to visualize housing prices, home sizes, and geographic trends with ML model insights. 
+This visualization prototype is a data-driven dashboard built with Dash and Plotly to explore trends in the U.S. real estate market. It ingested cleaned housing data to visualize housing prices, home sizes, and geographic trends with ML model insights. 
 
 It's ultimate goal is to provide a visual layer to connect the data ingestion layer with the machine learning analysis into a web interface
 
 # How it works
 
-1. Loads the two data sets. The cleaned data contains numeric and engineered features such as house_size, acre_lot, and population. Housing data contains categorical and location based attributes such as state, city, zip_code, and status. 
+1. Loads the one data sets. The cleaned data contains numeric and engineered features such as house_size, acre_lot, and population with city and state information for visualization. 
 2. For ML insights, dashboard will load and visualize 
 - Model Performance Metrics (R², RMSE, MAE, sample size) 
 - Feature Importance Rankings (from SHAP values)
@@ -36,8 +36,9 @@ Users can interact with the data in multiple ways such as
 
 # Technologies Used
 
-- Frontend / Visualization: I used Dash for building interactive data apps and Plotly for interactive charts such as the scatter bar, heatmap etc. 
-- Server / Deployment: I used Flash for spinning up the web server for Dash. 
+- Data Layer: Uses **Polars** for fast DataFrame operations and CSV/Parquet caching.
+- Frontend / Visualization: Dash + Plotly for interactive visualizations.
+- Server / Deployment: Flask is used under the hood by Dash.
 
 # Next Steps
 - Integrate Ingestion Pipeline to obtain final cleaned_data.csv after preprocessing, normalization, and data validation. 
