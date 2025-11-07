@@ -1,8 +1,8 @@
 from dash import Dash, dcc, html, Input, Output
-import plotly.graph_objects as go
+import polars as pl
 
-from visdash.config import CLEANED_PATH, HOUSING_PATH, MODEL_JSON_PATH
-from visdash.io import load_cleaned_csv, load_housing_csv, merge_cleaned_housing, load_model_results
+from visdash.config import CLEANED_PATH, MODEL_JSON_PATH
+from visdash.io import load_listings, load_model_results
 from visdash.transforms import listings_to_df, apply_filters, compute_kpis, compute_trend_df
 from visdash.predict import estimate_price_label
 from visdash.figures import (
@@ -10,41 +10,61 @@ from visdash.figures import (
     fig_feature_importance, render_model_metrics,
 )
 
-# ---- Load once (Pydantic lists) ----
-cleaned = load_cleaned_csv(CLEANED_PATH)
-housing = load_housing_csv(HOUSING_PATH)
-listings = merge_cleaned_housing(cleaned, housing)
-df = listings_to_df(listings)
+# ------------------------------------------------------------------
+# Load Data & Model Once (Fast, Cached)
+# ------------------------------------------------------------------
+listings = load_listings(CLEANED_PATH)       # returns list[Listing]
+df = listings_to_df(listings)               # Polars DataFrame
 model_results = load_model_results(MODEL_JSON_PATH)
 
 app = Dash(__name__, suppress_callback_exceptions=True)
 app.title = "Unbiased Housing Price Dashboard"
 
-data_status = f"Loaded {len(df):,} records | {'Model Connected' if model_results else 'Model Missing'}"
+record_count = df.height
+data_status = f"Loaded {record_count:,} records | {'Model Connected' if model_results else 'Model Missing'}"
 
+# Dropdown values (pure Polars)
+state_options = (
+    df.select(pl.col("state").cast(str))
+      .unique()
+      .sort(by="state")
+      .to_series()
+      .to_list()
+)
+
+# Numeric bounds (Polars)
+price_min = float(df.select(pl.col("price").min()).item())
+price_max = float(df.select(pl.col("price").max()).item())
+bed_min   = int(df.select(pl.col("bed").min()).item())
+bed_max   = int(df.select(pl.col("bed").max()).item())
+
+# ------------------------------------------------------------------
+# Layout
+# ------------------------------------------------------------------
 app.layout = html.Div([
-    html.H1(app.title, style={'textAlign':'center'}),
+    html.H1(app.title, style={'textAlign': 'center'}),
     html.Div(data_status, id='data-status', style={'textAlign':'center', 'color':'#2E86C1'}),
     html.Div([
         html.Label("Select State(s):"),
         dcc.Dropdown(
             id="state-dropdown",
-            options=[{'label': s, 'value': s} for s in sorted(df["state"].astype(str).unique())],
+            options=[{'label': s, 'value': s} for s in state_options],
             value=[], multi=True, placeholder="Select..."
         ),
         html.Br(),
+
         html.Label("Price Range ($):"),
         dcc.RangeSlider(
             id="price-slider",
-            min=float(df["price"].min()), max=float(df["price"].max()),
-            value=[float(df["price"].min()), float(df["price"].max())]
+            min=price_min, max=price_max,
+            value=[price_min, price_max]
         ),
         html.Br(),
+
         html.Label("Minimum Beds:"),
-        dcc.Slider(
-            id="bed-slider", min=int(df["bed"].min()), max=int(df["bed"].max()), step=1, value=int(df["bed"].min())
-        ),
+        dcc.Slider(id="bed-slider", min=bed_min, max=bed_max, step=1, value=bed_min),
         html.Br(),
+
         html.Button("Reset Filters", id='reset-button', n_clicks=0),
     ], style={'width':'25%', 'display':'inline-block', 'verticalAlign':'top', 'padding':'20px'}),
 
@@ -53,9 +73,10 @@ app.layout = html.Div([
             html.Div(id='median-price-card', style={'textAlign':'center'}),
             html.Div(id='median-size-card', style={'textAlign':'center'}),
             html.Div(id='listing-count-card', style={'textAlign':'center'}),
-        ], style={'display':'flex', 'justifyContent':'space-around'}),
+        ], style={'display':'flex','justifyContent':'space-around'}),
 
-        html.Div(id='trend-summary', style={'textAlign':'center', 'fontStyle':'italic'}),
+        html.Div(id='trend-summary', style={'textAlign':'center','fontStyle':'italic'}),
+
         dcc.Tabs([
             dcc.Tab(label='Market Overview', children=[
                 dcc.Graph(id='scatter-plot'),
@@ -70,23 +91,31 @@ app.layout = html.Div([
                 html.Div([
                     html.Label("Bedrooms:"), dcc.Slider(id='sim-bed', min=1, max=10, step=1, value=3),
                     html.Br(),
+
                     html.Label("Bathrooms:"), dcc.Slider(id='sim-bath', min=1, max=10, step=1, value=2),
                     html.Br(),
-                    html.Label("Home Size (sqft):"), dcc.Input(id='sim-size', type='number', value=2000, style={'width':'100%'}),
+
+                    html.Label("Home Size (sqft):"),
+                    dcc.Input(id='sim-size', type='number', value=2000, style={'width':'100%'}),
                     html.Br(), html.Br(),
-                    html.Label("State:"), dcc.Dropdown(id='sim-state', options=[{'label': s, 'value': s} for s in sorted(df["state"].unique())], value='Florida'),
+
+                    html.Label("State:"),
+                    dcc.Dropdown(id='sim-state', options=[{'label': s, 'value': s} for s in state_options], value='Florida'),
                     html.Br(), html.Button("Estimate Price", id='predict-button', n_clicks=0),
                     html.Div(id='predicted-price-output', style={'marginTop':'20px','fontSize':'20px','fontWeight':'bold'})
                 ], style={'maxWidth':'400px'})
             ]),
             dcc.Tab(label='Model Insights', children=[
-                html.Div(id='model-metrics', style={'textAlign':'center', 'margin':'10px 0'}),
+                html.Div(id='model-metrics', style={'textAlign':'center','margin':'10px 0'}),
                 dcc.Graph(id='fi-plot'),
             ]),
         ])
     ], style={'width':'70%','display':'inline-block','padding':'20px'}),
 ])
 
+# ------------------------------------------------------------------
+# Callbacks (Filtering + Plotting)
+# ------------------------------------------------------------------
 @app.callback(
     Output('median-price-card','children'),
     Output('median-size-card','children'),
@@ -106,17 +135,17 @@ app.layout = html.Div([
 )
 def update_dashboard(states, reset_clicks, price_range, min_beds):
     sel_states = [] if reset_clicks else (states or [])
-    rng = (
-        [float(df["price"].min()), float(df["price"].max())]
-        if (reset_clicks or not price_range) else price_range
-    )
-    mb = int(df["bed"].min()) if (reset_clicks or min_beds is None) else int(min_beds)
+    rng = [price_min, price_max] if (reset_clicks or not price_range) else price_range
+    mb = bed_min if (reset_clicks or min_beds is None) else int(min_beds)
 
     dff = apply_filters(df, sel_states, rng, mb)
     k = compute_kpis(dff)
     trend = compute_trend_df(dff)
 
-    # Model Insights
+    # Convert only at plotting time
+    dff_pd = dff.to_pandas()
+    trend_pd = trend.to_pandas()
+
     metrics_view = render_model_metrics(model_results)
     fi_fig = fig_feature_importance(model_results)
 
@@ -125,14 +154,15 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
         html.Div([html.H4("Median Home Size"), html.H3(f"{k['median_size']:,.0f} sqft")]),
         html.Div([html.H4("Listings Count"), html.H3(f"{k['count']:,}")]),
         k['trend_text'],
-        fig_scatter(dff),
-        fig_bar(dff),
-        fig_corr(dff),
-        fig_line(trend),
-        fig_heatmap(dff),
+        fig_scatter(dff_pd),
+        fig_bar(dff_pd),
+        fig_corr(dff_pd),
+        fig_line(trend_pd),
+        fig_heatmap(dff_pd),
         metrics_view,
         fi_fig,
     )
+
 
 @app.callback(
     Output('predicted-price-output','children'),
@@ -141,8 +171,10 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
     Input('sim-size','value'), Input('sim-state','value')
 )
 def predict_home_value(n_clicks, bed, bath, size, state):
-    if n_clicks == 0 or not model_results: return ""
+    if n_clicks == 0 or not model_results:
+        return ""
     return estimate_price_label(bed, bath, size, state, model_results)
+
 
 if __name__ == "__main__":
     app.run(debug=False, use_reloader=False)

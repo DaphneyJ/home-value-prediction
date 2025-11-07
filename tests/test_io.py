@@ -1,101 +1,79 @@
-# tests/test_io.py
-import time
+# visdash/io.py
+from __future__ import annotations
+
+import json
+import logging
+import os
+from functools import lru_cache
 from pathlib import Path
-from visdash.io import (
-    load_cleaned_csv,
-    load_housing_csv,
-    merge_cleaned_housing,
-    _cache_path_for,
-)
+from typing import List
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-CLEANED = str(DATA_DIR / "cleaned_data_short.csv")
-HOUSING = str(DATA_DIR / "housing_data_short.csv")
+import polars as pl
 
-# --------------------------------------------------
-# LOADERS
-# --------------------------------------------------
+from visdash.config import CLEANED_PATH, MODEL_JSON_PATH
+from visdash.models import Listing
 
-def test_load_cleaned_full_schema():
-    """Full cleaned_data.csv loads and matches schema."""
-    cleaned = load_cleaned_csv(CLEANED)
-    assert len(cleaned) > 0, "Expected non-empty cleaned dataset"
+logger = logging.getLogger(__name__)
 
-    r = cleaned[0]
-    for f in ["price", "bed", "bath", "sqft", "population", "lot_sqft"]:
-        assert getattr(r, f) is not None, f"{f} missing or None"
-    for f in ["latitude", "longitude", "bed_x_bath"]:
-        assert hasattr(r, f), f"{f} attribute missing"
+_PARQUET_SUFFIX = ".fast.parquet"
+_MISSING_TOKENS = ["", "null", "nan", "na", "none"]
 
 
-def test_load_housing_full_data_creates_cache():
-    """Full housing_data.csv should load quickly and produce a cache parquet."""
-    rows = load_housing_csv(HOUSING)
-    assert len(rows) > 0, "Expected non-empty housing dataset"
-
-    cpath = _cache_path_for(HOUSING)
-    assert cpath.exists(), "Expected parquet cache file to be created"
-    assert cpath.stat().st_size > 0, "Parquet cache file should not be empty"
+def _cache_path_for(csv_path: str | Path) -> Path:
+    """Return the parquet cache path for a given CSV path."""
+    return Path(csv_path).with_suffix(_PARQUET_SUFFIX)
 
 
-def test_housing_cache_reuse_speed():
-    """Ensure cached parquet reload is fast."""
-    cache = _cache_path_for(HOUSING)
-    if not cache.exists():
-        load_housing_csv(HOUSING)
+@lru_cache(maxsize=2)
+def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
+    """
+    Load the cleaned listings as validated Pydantic Listing objects.
+    Uses Polars for I/O and a parquet cache for fast reloads.
 
-    cache.touch()  # make cache newer than CSV
-    start = time.time()
-    rows = load_housing_csv(HOUSING)
-    elapsed = time.time() - start
-    assert len(rows) > 0
-    assert elapsed < 5.0, f"Cached reload too slow: {elapsed:.2f}s"
+    Notes for tests:
+      - The first call (per unique `path`) creates the parquet cache if missing.
+      - Because of @lru_cache, if a test deletes the parquet file and calls this
+        function again with the same `path`, it should also call
+        `load_listings.cache_clear()` to force re-execution and cache re-creation.
+    """
+    path = Path(path)
+    cache_path = _cache_path_for(path)
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
 
-
-def test_required_columns_present_in_full_housing():
-    """Verify required fields exist in all valid housing rows."""
-    rows = load_housing_csv(HOUSING)
-    required = ["price", "bed", "bath", "house_size", "acre_lot", "city", "state", "zip_code"]
-
-    for col in required:
-        assert all(col in r for r in rows), f"Missing {col} in at least one row"
-
-
-# --------------------------------------------------
-# MERGING
-# --------------------------------------------------
-
-def test_merge_full_cleaned_and_housing():
-    """Ensure merge works properly on full datasets."""
-    cleaned = load_cleaned_csv(CLEANED)
-    housing = load_housing_csv(HOUSING)
-    merged = merge_cleaned_housing(cleaned, housing)
-
-    assert len(merged) > 0, "Expected at least one merged listing"
-    L = merged[0]
-
-    for f in ["price", "bed", "bath", "sqft", "lot_sqft", "population", "city", "state", "zip_code"]:
-        assert getattr(L, f) is not None, f"{f} missing after merge"
-
-    assert not hasattr(L, "house_size")
-    assert not hasattr(L, "acre_lot")
-    
-def test_lazy_scan_and_cache_speed(tmp_path):
-    """Ensure lazy Polars scan loads fast and caching works."""
-    from visdash.io import load_housing_csv, _cache_path_for
-    from time import time
-
-    cache_path = _cache_path_for(HOUSING)
     if cache_path.exists():
-        cache_path.unlink()
+        logger.info(f"Loading listings from cached parquet: {cache_path}")
+        df = pl.read_parquet(cache_path)
+    else:
+        logger.info(f"Loading listings CSV via Polars: {path}")
+        df = pl.read_csv(
+            path,
+            null_values=_MISSING_TOKENS,
+            infer_schema_length=5000,
+        )
+        logger.info(f"Creating parquet cache: {cache_path}")
+        df.write_parquet(str(cache_path))
 
-    start = time()
-    rows = load_housing_csv(HOUSING)
-    cold_time = time() - start
-    assert len(rows) > 0
-    assert cold_time < 25, f"Cold lazy scan too slow ({cold_time:.2f}s)"
+    # Validate each row into a Listing
+    records: List[Listing] = []
+    for row in df.to_dicts():
+        try:
+            records.append(Listing.model_validate(row))
+        except Exception:
+            # Skip malformed rows quietly; upstream ETL should ensure cleanliness.
+            continue
 
-    start = time()
-    rows2 = load_housing_csv(HOUSING)
-    warm_time = time() - start
-    assert warm_time < 5, f"Warm cache reload too slow ({warm_time:.2f}s)"
+    logger.info(f"Loaded {len(records):,} valid listings from {path}")
+    return records
+
+
+@lru_cache(maxsize=4)
+def load_model_results(path: str = MODEL_JSON_PATH) -> dict:
+    """
+    Load stored ML model output (JSON). Returns {} if missing.
+    """
+    p = Path(path)
+    if not p.exists():
+        logger.warning(f"Model results not found at: {p}")
+        return {}
+    with open(p, "r", encoding="utf-8") as f:
+        return json.load(f)

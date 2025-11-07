@@ -1,58 +1,97 @@
 # visdash/transforms.py
 from __future__ import annotations
 from typing import Optional, Dict, Any
-import pandas as pd
-import numpy as np
+import polars as pl
 from .models import Listing
 
-def listings_to_df(listings: list[Listing]) -> pd.DataFrame:
-    # Single DF materialization point (for plotting)
-    return pd.DataFrame([l.model_dump() for l in listings])
+
+def listings_to_df(listings: list[Listing]) -> pl.DataFrame:
+    """
+    Convert Pydantic Listing objects → Polars DataFrame.
+    """
+    return pl.DataFrame([l.model_dump() for l in listings])
+
 
 def apply_filters(
-    df: pd.DataFrame,
+    df: pl.DataFrame,
     states: list[str] | None,
     price_range: list[float] | None,
     min_beds: Optional[int],
-) -> pd.DataFrame:
+) -> pl.DataFrame:
+    """
+    Apply dashboard filters using Polars (fast).
+    """
     out = df
+
     if states:
-        out = out[out["state"].isin(states)]
+        out = out.filter(pl.col("state").is_in(states))
+
     if price_range:
         lo, hi = price_range
-        out = out[(out["price"] >= lo) & (out["price"] <= hi)]
+        out = out.filter((pl.col("price") >= lo) & (pl.col("price") <= hi))
+
     if min_beds is not None:
-        out = out[out["bed"] >= min_beds]
+        out = out.filter(pl.col("bed") >= min_beds)
+
     return out
 
-def compute_kpis(dff: pd.DataFrame) -> Dict[str, Any]:
-    if dff.empty:
+
+def compute_kpis(dff: pl.DataFrame) -> Dict[str, Any]:
+    """
+    Compute dashboard KPIs using Polars aggregation.
+    """
+    if dff.is_empty():
         return {"median_price": 0.0, "median_size": 0.0, "count": 0, "trend_text": ""}
 
-    med_price = float(dff["price"].median())
-    med_size  = float(dff["sqft"].median()) if "sqft" in dff.columns else 0.0
-    count     = int(len(dff))
+    med_price = dff.select(pl.col("price").median()).item()
+    med_size  = dff.select(pl.col("sqft").median()).item() if "sqft" in dff.columns else 0.0
+    count     = dff.height
 
-    if dff["state"].nunique() > 1:
+    # If multiple states, compare median pricing
+    state_count = dff.select(pl.col("state").n_unique()).item()
+
+    if state_count > 1:
         by_state = (
-            dff.groupby("state", observed=False)["price"]
-               .median()
-               .sort_values(ascending=False)
+            dff.group_by("state")
+               .agg(pl.col("price").median().alias("median_price"))
+               .sort("median_price", descending=True)
         )
-        trend = (
-            f"{by_state.index[0]} currently has the highest median price, "
-            f"while {by_state.index[-1]} appears most affordable."
-        )
+        top = by_state[0, "state"]
+        bottom = by_state[-1, "state"]
+        trend = f"{top} currently has the highest median price, while {bottom} appears most affordable."
     else:
-        trend = f"Showing data filtered to {dff['state'].iloc[0]}."
+        state = dff[0, "state"]
+        trend = f"Showing data filtered to {state}."
 
     return {"median_price": med_price, "median_size": med_size, "count": count, "trend_text": trend}
 
-def compute_trend_df(dff: pd.DataFrame, bins: int = 100) -> pd.DataFrame:
-    tmp = dff.dropna(subset=["sqft", "price"]).copy()
-    if tmp.empty:
-        return pd.DataFrame({"sqft": [], "price": []})
-    tmp["size_bin"] = pd.cut(tmp["sqft"], bins=bins)
-    trend = tmp.groupby("size_bin", observed=False)["price"].mean().reset_index()
-    trend["sqft"] = trend["size_bin"].apply(lambda x: x.mid if pd.notnull(x) else np.nan)
-    return trend[["sqft", "price"]]
+
+def compute_trend_df(dff: pl.DataFrame, bins: int = 100) -> pl.DataFrame:
+    dff = dff.drop_nulls(["sqft", "price"])
+    if dff.is_empty():
+        return pl.DataFrame({"sqft": [], "price": []})
+
+    # Compute bin edges manually
+    min_s = float(dff.select(pl.col("sqft").min()).item())
+    max_s = float(dff.select(pl.col("sqft").max()).item())
+    step = max((max_s - min_s) / bins, 1.0)
+    edges = [min_s + i * step for i in range(bins + 1)]
+
+    # Polars-compatible binning (no pl.cut)
+    tmp = dff.with_columns([
+        pl.col("sqft").map_elements(
+            lambda v: next((i for i in range(len(edges)-1) if edges[i] <= v < edges[i+1]), None)
+        ).alias("size_bin")
+    ]).drop_nulls("size_bin")
+
+    # Compute mean price per bin
+    out = (
+        tmp.group_by("size_bin")
+           .agg(pl.col("price").mean().alias("price"))
+           .with_columns([
+               ((pl.col("size_bin").cast(float) * step) + min_s + (step/2)).alias("sqft")
+           ])
+           .select(["sqft", "price"])
+    )
+
+    return out
