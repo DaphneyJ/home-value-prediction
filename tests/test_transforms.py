@@ -1,43 +1,57 @@
-# tests/test_transforms.py
 import polars as pl
-from visdash.transforms import listings_to_df, apply_filters, compute_kpis, compute_trend_df
+from visdash.transforms import (
+    listings_to_df,
+    compute_baseline_stats,
+    reference_pps,
+    robust_norm,
+    load_baseline
+)
 
-LISTINGS = [
-    {"state": "Florida", "bed": 3, "bath": 2, "sqft": 1800, "price": 450000},
-    {"state": "Florida", "bed": 4, "bath": 3, "sqft": 2400, "price": 600000},
-    {"state": "Texas",   "bed": 3, "bath": 2, "sqft": 2000, "price": 350000},
-    {"state": "California", "bed": 2, "bath": 1, "sqft": 1200, "price": 700000},
-]
-
-def test_listings_to_df():
-    mock = [type("L", (), {"model_dump": (lambda _self, data=row: data)})() for row in LISTINGS]
-    df = listings_to_df([l.model_dump() for l in mock])
+def test_listings_to_df_basic():
+    sample = [
+        {"price": 300000, "sqft": 1500, "state": "FL", "city": "Miami"},
+        {"price": 450000, "sqft": 2000, "state": "CA", "city": "LA"},
+    ]
+    df = listings_to_df(sample)
     assert isinstance(df, pl.DataFrame)
-    assert df.shape == (4, len(LISTINGS[0]))  # 4 rows, correct number of columns
+    assert df.height == 2
+    assert "price" in df.columns
+    assert "sqft" in df.columns
 
 
-def test_apply_filters_state_and_price():
-    df = listings_to_df(LISTINGS)
-    filtered = apply_filters(df, states=["Florida"], price_range=[400000, 600000], min_beds=None)
-    assert filtered.shape[0] == 1  # Only the 450k FL home fits
+def test_compute_baseline_stats_structure():
+    listings = [
+        {"price": 400000, "sqft": 2000, "bed": 3, "bath": 2, "state": "FL", "city": "Miami"},
+        {"price": 600000, "sqft": 2500, "bed": 4, "bath": 3, "state": "FL", "city": "Miami"},
+    ]
+    df = listings_to_df(listings)
+    baseline = compute_baseline_stats(df)
+
+    assert "feature_stats" in baseline
+    assert "pps_by_state" in baseline
+    assert "pps_by_city" in baseline
+    assert baseline["pps_overall"] > 0
 
 
-def test_apply_filters_min_beds():
-    df = listings_to_df(LISTINGS)
-    filtered = apply_filters(df, None, None, min_beds=3)
-    assert filtered.shape[0] == 3  # The California 2-bed is removed
+def test_reference_pps_priority():
+    baseline = {
+        "pps_overall": 200,
+        "pps_by_state": {"Florida": 250},
+        "pps_by_city": {"Florida|Miami": 300}
+    }
+    assert reference_pps(baseline, "Florida", "Miami") == 300
+    assert reference_pps(baseline, "Florida", None) == 250
+    assert reference_pps(baseline, None, None) == 200
 
 
-def test_compute_kpis():
-    df = listings_to_df(LISTINGS)
-    k = compute_kpis(df)
-    assert k["count"] == 4
-    assert k["median_price"] == df.select(pl.col("price").median()).item()
+def test_robust_norm_midpoint():
+    stats = {"median": 10, "iqr": 2}
+    assert abs(robust_norm(10, stats)) < 1e-6
+    assert abs(robust_norm(12, stats) - 1) < 1e-6
+    assert abs(robust_norm(8, stats) + 1) < 1e-6
 
 
-def test_compute_trend_df():
-    df = listings_to_df(LISTINGS)
-    trend = compute_trend_df(df, bins=2)
-    assert isinstance(trend, pl.DataFrame)
-    assert "sqft" in trend.columns and "price" in trend.columns
-    assert trend.height > 0
+def test_load_baseline_runs():
+    baseline = load_baseline()
+    assert "feature_stats" in baseline
+    assert "pps_by_state" in baseline
