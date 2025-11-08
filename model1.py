@@ -140,12 +140,6 @@ class DataPipeline:
                     random_state=23
                 ).fit(self.X_train, self.y_train)
                 
-        # elif model_type == 'xgboost':
-        #     if tune_params:
-        #         self.model = self.train_xgboost_tuned()
-        #     else:
-        #         self.model = self.train_xgboost_default()
-                
         elif model_type == 'linear':
             self.model = LinearRegression().fit(self.X_train, self.y_train)
         else:
@@ -175,7 +169,6 @@ class DataPipeline:
         
     def get_feature_importance(self, top_n=10):
         if not hasattr(self.model, 'feature_importances_'):
-            print(f"{self.model_type} feature importance not suported")
             return None
         
         feature_importance = pd.DataFrame({
