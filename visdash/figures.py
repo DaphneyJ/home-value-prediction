@@ -104,7 +104,6 @@ def fig_feature_importance(model_results: dict) -> go.Figure:
     if not feats:
         return go.Figure()
     df = pd.DataFrame(feats)
-    # Expect columns: feature, mean_abs_shap
     if "feature" not in df.columns or "mean_abs_shap" not in df.columns:
         return go.Figure()
     df = df.sort_values("mean_abs_shap", ascending=False)

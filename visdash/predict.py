@@ -75,7 +75,7 @@ def estimate_price_value(
         normW = {k: (v / total_w) for k, v in W.items()}
         conf = _confidence_scale(model_results)
         blend = sum(normW[k] * signals[k] for k in normW)
-        price = base_price * (1.0 + conf * blend * 0.10)  # <--- small, safe influence
+        price = base_price * (1.0 + conf * blend * 0.10)
     else:
         price = base_price
 
