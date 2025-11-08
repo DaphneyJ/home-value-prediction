@@ -3,6 +3,7 @@ import numpy as np
 import xgboost as xgb
 import zipfile
 import json
+import os
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     root_mean_squared_error, 
@@ -22,7 +23,8 @@ class HousingPriceXGBoostModel:
         self.parameters = {
             'objective': 'reg:squarederror',
             'tree_method': 'hist',
-            'eval_metric': "rmse"
+            'eval_metric': "rmse",
+            'nthread': 2
         }
         self.param_grid = {
             'n_estimators': [50, 100, 200],
@@ -106,20 +108,58 @@ class HousingPriceXGBoostModel:
         self.residuals = y_real - y_pred
         return True
 
-    def hyperparameter_tuning(self, X, y, param_grid):
+    def hyperparameter_tuning(self, X, y, param_grid, cache_path="best_params.json"):
+        if os.path.exists(cache_path):
+            print(f"Loading cached parameters from {cache_path}")
+            with open(cache_path, 'r') as f:
+                best_params = json.load(f)
+            combined_params = {
+                **self.parameters, 
+                **best_params
+                }
+            self.best_parameters = xgb.XGBRegressor(
+                **combined_params, 
+                enable_categorical=True
+                )
+            print("Model created with cached parameters. Fitting model...")
+            self.best_parameters.fit(X, y)
+            print("Model fitted with cached parameters.")
+            return
+            
         grid_search = GridSearchCV(
             estimator=xgb.XGBRegressor(**self.parameters, enable_categorical=True),
             param_grid=param_grid,
             scoring='neg_root_mean_squared_error',
             cv=5,
             verbose=1,
-            n_jobs=8
+            n_jobs=7
         )
-        grid_search.fit(
-            X, 
-            y
-        )
+        grid_search.fit(X, y)
         self.best_parameters = grid_search.best_estimator_
+        return
+    
+    def cache_best_parameters(self, save_path="best_params.json"):
+        if os.path.exists(save_path):
+            print(f"File {save_path} already exists. No need to cache best parameters.")
+            return
+        elif self.model is None:
+            raise ValueError("Model has not been trained yet.")
+        elif not hasattr(self, 'best_parameters'):
+            raise ValueError("Hyperparameter tuning has not been performed yet.")
+        else:
+            best_params = {
+                'n_estimators': self.best_parameters.get_params()['n_estimators'],
+                'learning_rate': self.best_parameters.get_params()['learning_rate'],
+                'max_depth': self.best_parameters.get_params()['max_depth'],
+                'subsample': self.best_parameters.get_params()['subsample'],
+                'colsample_bytree': self.best_parameters.get_params()['colsample_bytree'],
+                'gamma': self.best_parameters.get_params()['gamma']
+            }
+            print(f"Best parameters: {best_params}")
+            with open(save_path, 'w') as f:
+                json.dump(best_params, f, indent=4)
+            print(f"Best parameters saved to {save_path}")
+            return
 
     def formulate_model_summary(self):
         if not hasattr(self, 'rmse') or not hasattr(self, 'r2') or not hasattr(self, 'mae') or not hasattr(self, 'n_samples'):
@@ -182,44 +222,3 @@ class HousingPriceXGBoostModel:
             json.dump(self.summary, f, indent=4)
         print(f"Model summary saved to {save_path}")
         return
-
-# Flow of the model execution:
-if __name__ == "__main__":
-    # Load data
-    with zipfile.ZipFile('data.zip', 'r') as zip_file:
-        with zip_file.open('Data/final_clean_data.csv') as csv_file:
-            df = pd.read_csv(csv_file)
-
-    # Specify categorical columns
-    categorical_columns = ['city', 'state']
-
-    # Initialize model
-    model = HousingPriceXGBoostModel()
-
-    # 1. Extract features and target
-    X, y = model.extract_features_and_target(df, target_column="price")
-
-    # 2. Convert categoricals
-    model.convert_categoricals(categorical_columns)
-
-    # 3. Split data
-    X_train, X_test, y_train, y_test = model.split_data()
-
-    # 4. Train model
-    model.train(X_train, y_train)
-
-    # 5. Make predictions
-    y_pred = model.prediction(X_test)
-
-    # 6. Evaluate model
-    model.evaluate(y_test, y_pred)
-
-    # 7. Hyperparameter tuning
-    model.hyperparameter_tuning(X, y, model.param_grid)
-
-    # 8. Evaluate tuned model
-    y_pred_tuned = model.prediction(X_test)
-    model.evaluate(y_test, y_pred_tuned)
-
-    # 9. Export model for deployment
-    model.finalize_model("model_results.json")
