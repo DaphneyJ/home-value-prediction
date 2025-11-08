@@ -4,7 +4,6 @@ import pytest
 
 @pytest.mark.parametrize("module_path", ["app"])
 def test_app_smoke(dash_duo, module_path, monkeypatch):
-    # Patch config BEFORE importing app
     from visdash import config as cfg
 
     monkeypatch.setattr(
@@ -21,7 +20,7 @@ def test_app_smoke(dash_duo, module_path, monkeypatch):
     )
 
     root = Path(__file__).resolve().parents[1]
-    ns = runpy.run_path(str(root / "app.py"))  # imports with patched paths
+    ns = runpy.run_path(str(root / "app.py"))
 
     dash_duo.start_server(ns["app"])
 

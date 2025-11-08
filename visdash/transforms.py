@@ -6,20 +6,12 @@ from functools import lru_cache
 
 from .io import load_listings
 
-
-# -----------------------------
-# Core dataframe helpers
-# -----------------------------
 def listings_to_df(listings: list[dict]) -> pl.DataFrame:
     """
     Convert cleaned Listing dicts → Polars DataFrame.
     """
     return pl.DataFrame(listings)
 
-
-# -----------------------------
-# Filtering
-# -----------------------------
 def apply_filters(
     df: pl.DataFrame,
     states: list[str] | None,
@@ -40,10 +32,6 @@ def apply_filters(
 
     return out
 
-
-# -----------------------------
-# KPIs
-# -----------------------------
 def compute_kpis(dff: pl.DataFrame) -> Dict[str, Any]:
     if dff.is_empty():
         return {"median_price": 0.0, "median_size": 0.0, "count": 0, "trend_text": ""}
@@ -53,10 +41,6 @@ def compute_kpis(dff: pl.DataFrame) -> Dict[str, Any]:
     count = dff.height
     return {"median_price": med_price, "median_size": med_size, "count": count, "trend_text": ""}
 
-
-# -----------------------------
-# Trend Binning
-# -----------------------------
 def compute_trend_df(dff: pl.DataFrame, bins: int = 10) -> pl.DataFrame:
     dff = dff.drop_nulls(["sqft", "price"])
     if dff.is_empty():
@@ -80,10 +64,6 @@ def compute_trend_df(dff: pl.DataFrame, bins: int = 10) -> pl.DataFrame:
     )
     return out
 
-
-# -----------------------------
-# Baseline Computation
-# -----------------------------
 def _iqr(col: pl.Expr) -> pl.Expr:
     return (col.quantile(0.75, interpolation="nearest")
             - col.quantile(0.25, interpolation="nearest"))
@@ -99,7 +79,6 @@ def compute_baseline_stats(df: pl.DataFrame) -> Dict[str, Any]:
         (pl.when(pl.col("sqft") > 0).then(pl.col("price") / pl.col("sqft")).otherwise(None)).alias("price_per_sqft"),
     ])
 
-    # Feature center & scale
     features = ["bed","bath","sqft","latitude","longitude","population","lot_sqft","bed_x_bath","bath_per_bed"]
     stats = {}
     for f in features:
@@ -109,7 +88,6 @@ def compute_baseline_stats(df: pl.DataFrame) -> Dict[str, Any]:
             stats[f] = {"median": float(med) if med is not None else 0.0,
                         "iqr": float(iqr) if (iqr is not None and iqr > 0) else 1.0}
 
-    # price-per-sqft references
     overall_pps = float(df.select(pl.col("price_per_sqft").median()).item())
 
     pps_by_state = {
@@ -139,10 +117,6 @@ def compute_baseline_stats(df: pl.DataFrame) -> Dict[str, Any]:
         "pps_by_city": pps_by_city,
     }
 
-
-# -----------------------------
-# Predictor Helpers
-# -----------------------------
 def reference_pps(baseline: dict, state: str | None, city: str | None) -> float:
     if state and city:
         key = f"{state}|{city}"
