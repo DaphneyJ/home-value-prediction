@@ -8,6 +8,7 @@ from visdash.predict import estimate_price_label
 from visdash.figures import (
     fig_scatter, fig_bar, fig_corr, fig_line, fig_heatmap,
     fig_feature_importance, render_model_metrics,
+    fig_actual_vs_predicted, fig_regional_clustering
 )
 
 # ------------------------------------------------------------------
@@ -135,6 +136,10 @@ app.layout = html.Div([
                 html.Div(id='model-metrics', style={'textAlign':'center','margin':'10px 0'}),
                 dcc.Graph(id='fi-plot'),
             ]),
+            dcc.Tab(label='Model Evaluation', children=[
+                dcc.Graph(id='actual-vs-predicted'),
+                dcc.Graph(id='regional-clustering'),
+            ]),
         ])
     ], style={'width':'70%','display':'inline-block','padding':'20px'}),
 ])
@@ -154,6 +159,8 @@ app.layout = html.Div([
     Output('heatmap-plot','figure'),
     Output('model-metrics','children'),
     Output('fi-plot','figure'),
+    Output('actual-vs-predicted','figure'),
+    Output('regional-clustering','figure'),
     Input('state-dropdown','value'),
     Input('reset-button','n_clicks'),
     Input('price-slider','value'),
@@ -174,6 +181,9 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
 
     metrics_view = render_model_metrics(model_results)
     fi_fig = fig_feature_importance(model_results)
+    
+    actual_pred_fig = fig_actual_vs_predicted(dff_pd, model_results)
+    cluster_fig = fig_regional_clustering(dff_pd, model_results)
 
     return (
         html.Div([html.H4("Median Price"), html.H3(f"${k['median_price']:,.0f}")]),
@@ -186,6 +196,8 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
         fig_line(trend_pd),
         fig_heatmap(dff_pd),
         metrics_view,
+        actual_pred_fig,
+        cluster_fig,
         fi_fig,
     )
 

@@ -6,6 +6,7 @@ import plotly.express as px
 import plotly.figure_factory as ff
 import plotly.graph_objects as go
 from dash import html
+from visdash.predict import estimate_price_value
 
 def fig_scatter(dff: pd.DataFrame) -> go.Figure:
     data = dff.dropna(subset=["sqft", "price"])
@@ -142,3 +143,33 @@ def render_model_metrics(model_results: dict):
         ], style={"display": "flex", "gap": "16px", "justifyContent": "center", "flexWrap": "wrap"}),
         html.Div(f"Features used: {', '.join(feats) if feats else '—'}", style={"marginTop":"8px","fontStyle":"italic"}),
     ], style={"margin":"8px 0"})
+    
+def fig_actual_vs_predicted(dff, model_results):
+    """
+    Scatter plot of Actual vs Predicted Prices with identity line.
+    Requires columns: bed, bath, sqft, lot_sqft, population, latitude, longitude, state, city, price
+    """
+    df = dff.dropna(subset=["price", "sqft"]).copy()
+
+    df["predicted"] = df.apply(
+        lambda r: estimate_price_value(
+            bed=r.get("bed", 0), bath=r.get("bath", 0), sqft=r.get("sqft", 0),
+            lot_sqft=r.get("lot_sqft", 0), population=r.get("population", 0),
+            latitude=r.get("latitude", 0), longitude=r.get("longitude", 0),
+            state=r.get("state"), city=r.get("city"), model_results=model_results
+        ),
+        axis=1,
+    )
+
+    fig = px.scatter(
+        df, x="price", y="predicted", color="state",
+        hover_data=["city", "sqft", "bed", "bath"],
+        title="Actual vs Predicted Home Prices",
+        labels={"price": "Actual Price ($)", "predicted": "Predicted Price ($)"}
+    )
+
+    max_val = max(df["price"].max(), df["predicted"].max())
+    fig.add_trace(go.Line(x=[0, max_val], y=[0, max_val], line=dict(color="black", dash="dash")))
+
+    fig.update_layout(height=500)
+    return fig

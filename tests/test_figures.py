@@ -12,6 +12,8 @@ from visdash.figures import (
     fig_heatmap,
     fig_feature_importance,
     render_model_metrics,
+    fig_actual_vs_predicted,
+    fig_regional_clustering,
 )
 
 
@@ -52,6 +54,18 @@ def _model_results_basic():
         ],
         "model_summary": {"features_used": ["house_size", "bed", "bath"]},
     }
+    
+def _mock_model_results_for_eval():
+    return {
+        "metrics": {"rmse": 80000, "mae": 60000, "r2": 0.72},
+        "model_summary": {"features_used": ["sqft", "state", "city"]},
+        "feature_importance": [
+            {"feature": "sqft", "mean_abs_shap": 0.4},
+            {"feature": "state", "mean_abs_shap": 0.5},
+            {"feature": "city", "mean_abs_shap": 0.1},
+        ],
+    }
+
 
 
 def _flatten_text(node):
@@ -217,3 +231,37 @@ def test_render_model_metrics_unavailable():
     # It returns a Div with a single string child
     text = comp.children if isinstance(comp.children, str) else " ".join(_flatten_text(comp))
     assert "unavailable" in text.lower()
+    
+def test_fig_actual_vs_predicted_smoke():
+    df = _toy_df().copy()
+    model_results = _mock_model_results_for_eval()
+
+    fig = fig_actual_vs_predicted(df, model_results)
+
+    # Should produce 1+ scatter traces
+    assert isinstance(fig, go.Figure)
+    assert len(fig.data) >= 1
+    assert fig.data[0].type in ("scatter", "scattergl")
+
+    # Axes meaningfully labeled
+    title = fig.layout.title.text or ""
+    assert "Actual" in title or "Predicted" in title
+    
+def test_fig_regional_clustering_smoke():
+    df = _toy_df().copy()
+    model_results = _mock_model_results_for_eval()
+
+    # Add lat/lon for realism
+    df["latitude"] = [27.7, 27.7, 37.3, 37.3]
+    df["longitude"] = [-82.6, -82.6, -122.0, -122.0]
+
+    fig = fig_regional_clustering(df, model_results)
+    assert isinstance(fig, go.Figure)
+    assert len(fig.data) >= 1
+
+    first_trace = fig.data[0].type
+    assert first_trace in ("scattermapbox", "scattergeo", "scatter"), \
+        f"Unexpected trace type: {first_trace}"
+
+    assert (fig.layout.title.text or "") != ""
+
