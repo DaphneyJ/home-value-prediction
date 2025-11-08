@@ -99,6 +99,22 @@ app.layout = html.Div([
                     dcc.Input(id='sim-size', type='number', value=2000, style={'width':'100%'}),
                     html.Br(), html.Br(),
 
+                    html.Label("Lot Size (sqft):"),
+                    dcc.Input(id='sim-lot', type='number', value=6000, debounce=True, style={'width':'100%'}),
+                    html.Br(), html.Br(),
+
+                    html.Label("City Population:"),
+                    dcc.Input(id='sim-pop', type='number', value=200000, debounce=True, style={'width':'100%'}),
+                    html.Br(), html.Br(),
+
+                    html.Label("Latitude:"),
+                    dcc.Input(id='sim-lat', type='number', value=37.5, debounce=True, style={'width':'100%'}),
+                    html.Br(), html.Br(),
+
+                    html.Label("Longitude:"),
+                    dcc.Input(id='sim-lon', type='number', value=-95.5, debounce=True, style={'width':'100%'}),
+                    html.Br(), html.Br(),
+
                     html.Label("State:"),
                     dcc.Dropdown(id='sim-state', options=[{'label': s, 'value': s} for s in state_options], value='Florida'),
                     html.Br(), html.Button("Estimate Price", id='predict-button', n_clicks=0),
@@ -163,18 +179,33 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
         fi_fig,
     )
 
-
 @app.callback(
     Output('predicted-price-output','children'),
     Input('predict-button','n_clicks'),
-    Input('sim-bed','value'), Input('sim-bath','value'),
-    Input('sim-size','value'), Input('sim-state','value')
+    Input('sim-bed','value'),
+    Input('sim-bath','value'),
+    Input('sim-size','value'),
+    Input('sim-lot','value'),
+    Input('sim-pop','value'),
+    Input('sim-lat','value'),
+    Input('sim-lon','value'),
+    Input('sim-state','value'),
 )
-def predict_home_value(n_clicks, bed, bath, size, state):
-    if n_clicks == 0 or not model_results:
-        return ""
-    return estimate_price_label(bed, bath, size, state, model_results)
+def predict_home_value(n_clicks, bed, bath, size, lot_sqft, population, lat, lon, state):
 
+    if not n_clicks or not model_results:
+        return ""
+
+    return estimate_price_label(
+        bed=bed,
+        bath=bath,
+        sqft=size,
+        latitude=lat,
+        longitude=lon,
+        population=population,
+        lot_sqft=lot_sqft,
+        model_results=model_results
+    )
 
 if __name__ == "__main__":
     app.run(debug=False, use_reloader=False)

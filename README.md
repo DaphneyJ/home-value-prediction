@@ -72,6 +72,7 @@ Make sure pip is up to date, then install everything from requirements.txt:
 pip install --upgrade pip
 pip install -r requirements.txt
 pip install -e .
+python -m pytest -q
 ```
 
 
@@ -80,7 +81,6 @@ pip install -e .
 - From the project root, navigate to the visualization directory and start the app:
 
 ```
-cd visualization
 python app.py
 ```
 
