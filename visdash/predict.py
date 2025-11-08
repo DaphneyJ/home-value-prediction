@@ -1,69 +1,90 @@
 # visdash/predict.py
 from __future__ import annotations
-import json
-import math
+from typing import Dict, Any
 
-def load_model_results(path: str = "model_results.json") -> dict:
-    with open(path, "r") as f:
-        return json.load(f)
-
-
-def _extract_weights(model_results: dict) -> dict:
-    """Return feature -> mean_abs_shap weight map."""
-    feats = model_results.get("feature_importance", [])
-    return {f["feature"]: f.get("mean_abs_shap", 0.0) for f in feats}
+def _weights_from_results(model_results: Dict[str, Any]) -> Dict[str, float]:
+    used = set((model_results.get("model_summary") or {}).get("features_used", []) or [])
+    feats = model_results.get("feature_importance") or []
+    return {f["feature"]: float(f.get("mean_abs_shap", 0.0))
+            for f in feats if f.get("feature") in used}
 
 
-def _baseline_price(model_results: dict) -> float:
-    metrics = model_results.get("metrics", {})
-    rmse = metrics.get("rmse", 0) or 0
-    mae  = metrics.get("mae", 0) or 0
-    return mae * 80 + rmse * 1.8
+def _confidence_scale(model_results: Dict[str, Any]) -> float:
+    m = model_results.get("metrics", {}) or {}
+    r2   = float(m.get("r2", 0.0) or 0.0)
+    rmse = float(m.get("rmse", 0.0) or 0.0)
+    mae  = float(m.get("mae",  0.0) or 0.0)
+    err_ratio = (mae / rmse) if rmse > 0 else 1.0
+    scale = 0.55 + 0.35 * r2 + 0.10 * err_ratio
+    return max(0.60, min(scale, 1.00))
 
 
 def estimate_price_value(
-    bed: int,
-    bath: int,
-    sqft: int,
+    *,
+    bed: float,
+    bath: float,
+    sqft: float,
     latitude: float,
     longitude: float,
-    population: int,
-    lot_sqft: int,
-    model_results: dict,
+    population: float,
+    lot_sqft: float,
+    state: str | None,
+    city: str | None,
+    baseline: Dict[str, Any],
+    model_results: Dict[str, Any],
 ) -> float:
+    from .transforms import robust_norm, reference_pps
 
-    weights = _extract_weights(model_results)
+    # 1) PPS Anchor (pure data-driven)
+    pps = reference_pps(baseline, state, city)
+    base_price = float(sqft or 0.0) * float(pps)
 
-    bed_x_bath   = (bed or 0) * (bath or 0)
-    bath_per_bed = (bath / bed) if bed else 0
+    # 2) Normalized feature signals
+    stats = baseline.get("feature_stats", {})
+    bed_x_bath   = (bed or 0.0) * (bath or 0.0)
+    bath_per_bed = (bath / bed) if (bed and bed != 0) else 0.0
 
-    bed_scaled      = min((bed or 0) / 7, 1)
-    bath_scaled     = min((bath or 0) / 7, 1)
-    size_scaled     = min((sqft or 0) / 4500, 1)
-    pop_scaled      = min((population or 0) / 1_000_000, 1)
-    lot_scaled      = min((lot_sqft or 0) / 15000, 1)
-    bxb_scaled      = min(bed_x_bath / 20, 1)
-    bpb_scaled      = min(bath_per_bed / 2, 1)
+    signals = {
+        "bed":           robust_norm(bed,          stats.get("bed", {})),
+        "bath":          robust_norm(bath,         stats.get("bath", {})),
+        "sqft":          robust_norm(sqft,         stats.get("sqft", {})),
+        "latitude":      robust_norm(latitude,     stats.get("latitude", {})),
+        "longitude":     robust_norm(longitude,    stats.get("longitude", {})),
+        "population":    robust_norm(population,   stats.get("population", {})),
+        "lot_sqft":      robust_norm(lot_sqft,     stats.get("lot_sqft", {})),
+        "bed_x_bath":    robust_norm(bed_x_bath,   stats.get("bed_x_bath", {})),
+        "bath_per_bed":  robust_norm(bath_per_bed, stats.get("bath_per_bed", {})),
+    }
 
-    wsum = (
-        weights.get("bed", 0)           * bed_scaled +
-        weights.get("bath", 0)          * bath_scaled +
-        weights.get("sqft", 0)          * size_scaled +
-        weights.get("population", 0)    * pop_scaled +
-        weights.get("lot_sqft", 0)      * lot_scaled +
-        weights.get("bed_x_bath", 0)    * bxb_scaled +
-        weights.get("bath_per_bed", 0)  * bpb_scaled +
-        weights.get("latitude", 0)      * (latitude / 100) +
-        weights.get("longitude", 0)     * (abs(longitude) / 200)
-    )
+    W = _weights_from_results(model_results)
+    usable = {k: W[k] for k in W if k in signals}
+    if not usable:
+        return max(base_price, 10000.0)
 
-    base_price = _baseline_price(model_results)
-    est_price = base_price * (1 + wsum)
+    total = sum(usable.values())
+    normW = {k: usable[k] / total for k in usable} if total > 0 else {k: 0.0}
 
-    # final smoothing & stability
-    return max(est_price, 25000)  # never go negative or unrealistically low
+    conf = _confidence_scale(model_results)
+    blend = sum(normW[k] * signals[k] for k in normW.keys())
+
+    # Adjustment limited to ±15%
+    adj = conf * blend * 0.15
+    adj = max(min(adj, 0.15), -0.15)
+
+    price = base_price * (1.0 + adj)
+
+    # 3) SHAP Guided State/City Market Uplift (the missing fix)
+    state_phi = float(W.get("state", 0.0))
+    city_phi  = float(W.get("city", 0.0))
+
+    if state:
+        price *= (1.0 + state_phi * 0.10)
+    if city:
+        price *= (1.0 + city_phi * 0.06)
+
+    return max(float(price), 10000.0)
 
 
-def estimate_price_label(*args, **kwargs) -> str:
-    value = estimate_price_value(*args, **kwargs)
-    return f"Estimated Home Value: ${value:,.0f}"
+def estimate_price_label(**kwargs):
+    value = estimate_price_value(**kwargs)
+    return f"${value:,.0f}"

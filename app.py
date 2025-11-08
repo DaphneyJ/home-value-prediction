@@ -117,6 +117,16 @@ app.layout = html.Div([
 
                     html.Label("State:"),
                     dcc.Dropdown(id='sim-state', options=[{'label': s, 'value': s} for s in state_options], value='Florida'),
+                    html.Br(), html.Br(),
+                    
+                    html.Label("City:"),
+                    dcc.Dropdown(
+                        id='sim-city',
+                        options=[{'label': c, 'value': c} for c in sorted(df.select(pl.col("city").cast(str)).unique().to_series().to_list())],
+                        placeholder="Select City",
+                    ),
+                    html.Br(),
+                    
                     html.Br(), html.Button("Estimate Price", id='predict-button', n_clicks=0),
                     html.Div(id='predicted-price-output', style={'marginTop':'20px','fontSize':'20px','fontWeight':'bold'})
                 ], style={'maxWidth':'400px'})
@@ -190,8 +200,9 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
     Input('sim-lat','value'),
     Input('sim-lon','value'),
     Input('sim-state','value'),
+    Input('sim-city','value'),
 )
-def predict_home_value(n_clicks, bed, bath, size, lot_sqft, population, lat, lon, state):
+def predict_home_value(n_clicks, bed, bath, size, lot_sqft, population, lat, lon, state, city):
 
     if not n_clicks or not model_results:
         return ""
@@ -204,6 +215,8 @@ def predict_home_value(n_clicks, bed, bath, size, lot_sqft, population, lat, lon
         longitude=lon,
         population=population,
         lot_sqft=lot_sqft,
+        state=state,
+        city=city,
         model_results=model_results
     )
 
