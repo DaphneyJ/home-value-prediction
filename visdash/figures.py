@@ -71,33 +71,6 @@ def fig_heatmap(dff: pd.DataFrame) -> go.Figure:
     )
     fig.update_layout(xaxis_title="Home Size (sqft)", yaxis_title="Price ($)")
     return fig
-
-def fig_feature_importance(model_results: dict) -> go.Figure:
-    """Horizontal bar chart for feature importance (SHAP or generic)."""
-    fi = (model_results or {}).get("feature_importance") or []
-    if not fi:
-        fig = go.Figure()
-        fig.add_annotation(text="No feature importance available.", showarrow=False)
-        return fig
-
-    df = pd.DataFrame(fi)
-    value_col = "mean_abs_shap" if "mean_abs_shap" in df.columns else (
-        "importance" if "importance" in df.columns else None
-    )
-    if value_col is None or "feature" not in df.columns:
-        fig = go.Figure()
-        fig.add_annotation(text="Unrecognized feature importance format.", showarrow=False)
-        return fig
-
-    df = df.sort_values(value_col, ascending=True)
-    return px.bar(
-        df,
-        x=value_col,
-        y="feature",
-        orientation="h",
-        title="Feature Importance",
-        labels={value_col: value_col.replace("_", " ").title(), "feature": "Feature"},
-    )
     
 def fig_feature_importance(model_results: dict) -> go.Figure:
     """Return a bar chart of feature importances from model_results."""
@@ -144,10 +117,12 @@ def render_model_metrics(model_results: dict):
         html.Div(f"Features used: {', '.join(feats) if feats else '—'}", style={"marginTop":"8px","fontStyle":"italic"}),
     ], style={"margin":"8px 0"})
     
-def fig_actual_vs_predicted(dff, model_results):
+def fig_actual_vs_predicted(dff: pd.DataFrame, model_results: dict) -> go.Figure:
     """
-    Scatter plot of Actual vs Predicted Prices with identity line.
-    Requires columns: bed, bath, sqft, lot_sqft, population, latitude, longitude, state, city, price
+    Actual vs Predicted with sensible limits:
+    - clip negative values to 0
+    - cap ranges by the 99th percentile to avoid outlier-driven axes
+    - force both axes to start at zero
     """
     df = dff.dropna(subset=["price", "sqft"]).copy()
 
@@ -161,23 +136,41 @@ def fig_actual_vs_predicted(dff, model_results):
         axis=1,
     )
 
+    df["price"] = df["price"].clip(lower=0)
+    df["predicted"] = df["predicted"].clip(lower=0)
+
+    p_actual = float(np.nanpercentile(df["price"], 99)) if len(df) else 0.0
+    p_pred   = float(np.nanpercentile(df["predicted"], 99)) if len(df) else 0.0
+    lim = max(p_actual, p_pred, 1.0)
+    pad = lim * 0.05
+    hi = lim + pad
+
     fig = px.scatter(
         df, x="price", y="predicted", color="state",
-        hover_data=["city", "sqft", "bed", "bath"],
+        hover_data=[c for c in ["city", "sqft", "bed", "bath"] if c in df.columns],
         title="Actual vs Predicted Home Prices",
-        labels={"price": "Actual Price ($)", "predicted": "Predicted Price ($)"}
+        labels={"price": "Actual Price ($)", "predicted": "Predicted Price ($)"},
+        opacity=0.6,
     )
 
-    max_val = max(df["price"].max(), df["predicted"].max())
-    fig.add_trace(go.Line(x=[0, max_val], y=[0, max_val], line=dict(color="black", dash="dash")))
+    fig.add_shape(
+        type="line", x0=0, y0=0, x1=hi, y1=hi,
+        line=dict(color="black", dash="dash", width=2),
+        xref="x", yref="y"
+    )
 
-    fig.update_layout(height=500)
+    fig.update_layout(
+        xaxis=dict(rangemode="tozero", range=[0, hi], title="Actual Price ($)"),
+        yaxis=dict(rangemode="tozero", range=[0, hi], title="Predicted Price ($)"),
+        height=520,
+        margin=dict(l=40, r=20, t=60, b=40),
+    )
     return fig
 
-def fig_regional_clustering(dff, model_results):
+
+def fig_regional_clustering(dff: pd.DataFrame, model_results: dict) -> go.Figure:
     """
-    Map showing prediction error clusters by latitude/longitude.
-    Negative error = undervalued predictions, positive = overvalued.
+    Map of percent error; keeps the US nicely framed.
     """
     df = dff.dropna(subset=["latitude", "longitude", "price"]).copy()
 
@@ -191,18 +184,25 @@ def fig_regional_clustering(dff, model_results):
         axis=1,
     )
 
-    df["error_pct"] = (df["predicted"] - df["price"]) / df["price"]
+    df["error_pct"] = ((df["predicted"] - df["price"]) / df["price"]).clip(-1.0, 1.0)
 
     fig = px.scatter_mapbox(
         df, lat="latitude", lon="longitude",
-        color="error_pct",
-        size="sqft",
-        hover_data=["city", "state", "price", "predicted"],
+        color="error_pct", size="sqft",
+        hover_data=[c for c in ["city", "state", "price", "predicted"] if c in df.columns],
         color_continuous_scale="RdBu_r",
         mapbox_style="carto-positron",
-        zoom=3,
         title="Regional Prediction Error Clustering",
     )
 
-    fig.update_layout(height=600)
+    fig.update_layout(
+        mapbox=dict(
+            style="carto-positron",
+            center={"lat": 39.5, "lon": -98.35},
+            zoom=3.1,
+        ),
+        height=620,
+        margin=dict(l=10, r=10, t=60, b=10),
+        coloraxis_colorbar=dict(title="Error (%)", tickformat=".0%"),
+    )
     return fig
