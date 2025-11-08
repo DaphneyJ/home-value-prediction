@@ -173,3 +173,36 @@ def fig_actual_vs_predicted(dff, model_results):
 
     fig.update_layout(height=500)
     return fig
+
+def fig_regional_clustering(dff, model_results):
+    """
+    Map showing prediction error clusters by latitude/longitude.
+    Negative error = undervalued predictions, positive = overvalued.
+    """
+    df = dff.dropna(subset=["latitude", "longitude", "price"]).copy()
+
+    df["predicted"] = df.apply(
+        lambda r: estimate_price_value(
+            bed=r.get("bed", 0), bath=r.get("bath", 0), sqft=r.get("sqft", 0),
+            lot_sqft=r.get("lot_sqft", 0), population=r.get("population", 0),
+            latitude=r.get("latitude", 0), longitude=r.get("longitude", 0),
+            state=r.get("state"), city=r.get("city"), model_results=model_results
+        ),
+        axis=1,
+    )
+
+    df["error_pct"] = (df["predicted"] - df["price"]) / df["price"]
+
+    fig = px.scatter_mapbox(
+        df, lat="latitude", lon="longitude",
+        color="error_pct",
+        size="sqft",
+        hover_data=["city", "state", "price", "predicted"],
+        color_continuous_scale="RdBu_r",
+        mapbox_style="carto-positron",
+        zoom=3,
+        title="Regional Prediction Error Clustering",
+    )
+
+    fig.update_layout(height=600)
+    return fig
