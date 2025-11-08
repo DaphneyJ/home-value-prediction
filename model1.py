@@ -16,7 +16,7 @@ class DataPipeline:
         self.X_train = None
         self.X_test = None
         self.y_train = None
-        self.y_test = None
+        self.y_test = None 
         self.stats = None
         self.model = None
         self.model_type = None
@@ -70,7 +70,7 @@ class DataPipeline:
         self.X_test.to_csv("processed_data_X_test.csv", index=False)
         self.y_train.to_csv("processed_data_y_train.csv", index=False, header=['price'])
         self.y_test.to_csv("processed_data_y_test.csv", index=False, header=['price'])
-        print("Processed data saved")
+        print("saved processed data")
         
     def log_stats(self):
         self.stats = pd.DataFrame({
