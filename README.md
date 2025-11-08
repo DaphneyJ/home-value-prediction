@@ -59,7 +59,7 @@ Follow the steps below to reproduce the environment and run the dashboard.
 From the project root (the folder with `requirements.txt`), run:
 
 ```
-conda create -n visdash python=3.12 -y
+conda create -n visdash python=3.11 -y
 ```
 
 Activate the environment
@@ -71,6 +71,7 @@ Make sure pip is up to date, then install everything from requirements.txt:
 ```
 pip install --upgrade pip
 pip install -r requirements.txt
+pip install -e .
 ```
 
 
