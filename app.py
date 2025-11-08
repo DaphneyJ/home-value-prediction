@@ -11,11 +11,8 @@ from visdash.figures import (
     fig_actual_vs_predicted, fig_regional_clustering
 )
 
-# ------------------------------------------------------------------
-# Load Data & Model Once (Fast, Cached)
-# ------------------------------------------------------------------
-listings = load_listings(CLEANED_PATH)       # returns list[Listing]
-df = listings_to_df(listings)               # Polars DataFrame
+listings = load_listings(CLEANED_PATH)
+df = listings_to_df(listings)
 model_results = load_model_results(MODEL_JSON_PATH)
 
 app = Dash(__name__, suppress_callback_exceptions=True)
@@ -24,7 +21,6 @@ app.title = "Unbiased Housing Price Dashboard"
 record_count = df.height
 data_status = f"Loaded {record_count:,} records | {'Model Connected' if model_results else 'Model Missing'}"
 
-# Dropdown values (pure Polars)
 state_options = (
     df.select(pl.col("state").cast(str))
       .unique()
@@ -33,15 +29,11 @@ state_options = (
       .to_list()
 )
 
-# Numeric bounds (Polars)
 price_min = float(df.select(pl.col("price").min()).item())
 price_max = float(df.select(pl.col("price").max()).item())
 bed_min   = int(df.select(pl.col("bed").min()).item())
 bed_max   = int(df.select(pl.col("bed").max()).item())
 
-# ------------------------------------------------------------------
-# Layout
-# ------------------------------------------------------------------
 app.layout = html.Div([
     html.H1(app.title, style={'textAlign': 'center'}),
     html.Div(data_status, id='data-status', style={'textAlign':'center', 'color':'#2E86C1'}),
@@ -144,9 +136,6 @@ app.layout = html.Div([
     ], style={'width':'70%','display':'inline-block','padding':'20px'}),
 ])
 
-# ------------------------------------------------------------------
-# Callbacks (Filtering + Plotting)
-# ------------------------------------------------------------------
 @app.callback(
     Output('median-price-card','children'),
     Output('median-size-card','children'),
@@ -175,7 +164,6 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
     k = compute_kpis(dff)
     trend = compute_trend_df(dff)
 
-    # Convert only at plotting time
     dff_pd = dff.to_pandas()
     trend_pd = trend.to_pandas()
 

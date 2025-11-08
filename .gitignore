@@ -57,7 +57,6 @@ coverage.xml
 htmlcov/
 pytestdebug.log
 
-# Common test artifacts
 test-output/
 tests/artifacts/
 tests/screenshots/

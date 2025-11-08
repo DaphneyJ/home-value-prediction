@@ -53,13 +53,11 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
         logger.info(f"Creating parquet cache: {cache_path}")
         df.write_parquet(str(cache_path))
 
-    # Validate each row into a Listing
     records: List[Listing] = []
     for row in df.to_dicts():
         try:
             records.append(Listing.model_validate(row))
         except Exception:
-            # Skip malformed rows quietly; upstream ETL should ensure cleanliness.
             continue
 
     logger.info(f"Loaded {len(records):,} valid listings from {path}")

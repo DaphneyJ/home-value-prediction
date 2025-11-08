@@ -30,7 +30,6 @@ def test_listing_rejects_missing_required():
             price=100000,
             bed=2,
             bath=1,
-            # sqft missing → should fail
             population=5000,
             lot_sqft=3000,
             city="Orlando",

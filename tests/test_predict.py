@@ -2,10 +2,6 @@ import pytest
 from visdash.predict import estimate_price_value, estimate_price_label
 from visdash.transforms import load_baseline, reference_pps
 
-
-# ---------------------------------------------------------
-# Volatility tiers (tight but realistic)
-# ---------------------------------------------------------
 HIGH_VOLATILITY_STATES = {"California", "New York", "Hawaii"}
 MEDIUM_VOLATILITY_STATES = {"Florida", "Georgia", "Texas", "Arizona", "Colorado", "North Carolina"}
 
@@ -32,11 +28,6 @@ def predict(**kwargs):
     from visdash.io import load_model_results
     model_results = load_model_results()
     return estimate_price_value(model_results=model_results, **kwargs)
-
-
-# ---------------------------------------------------------
-# Test Cases Covering Each Region Tier
-# ---------------------------------------------------------
 
 def test_miami_3_2():
     price = predict(bed=3, bath=2, sqft=1800, lot_sqft=5500, population=450000,

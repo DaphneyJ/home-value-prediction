@@ -25,12 +25,6 @@ def _coerce_float(v):
     n = _num(v)
     return float(n) if n is not None else None
 
-# ------------------------------------------------------------
-# CSV schema (exact):
-# price, bed, bath, sqft, latitude, longitude, city, state,
-# bed_x_bath, population, lot_sqft, bath_per_bed
-# ------------------------------------------------------------
-
 class Listing(BaseModel):
     model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
 
@@ -50,7 +44,6 @@ class Listing(BaseModel):
     lot_sqft: float = Field(..., ge=0)
     bath_per_bed: Optional[float] = None
 
-    # ---- Validators ----
     @field_validator("price", mode="before")
     @classmethod
     def _v_price(cls, v): return _coerce_price(v)

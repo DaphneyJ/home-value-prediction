@@ -19,8 +19,7 @@ def _confidence_scale(model_results: Dict[str, Any]) -> float:
     r2 = float(m.get("r2", 0.0))
     rmse = float(m.get("rmse", 0.0) or 1.0)
     mae = float(m.get("mae", 0.0) or 1.0)
-    err_ratio = mae / rmse  # ~0–1
-    # Output 0.55–0.90 → how aggressively we trust SHAP signals
+    err_ratio = mae / rmse
     return max(0.55, min(0.90, 0.40 + 0.35 * r2 + 0.15 * err_ratio))
 
 
@@ -40,15 +39,9 @@ def estimate_price_value(
     baseline = load_baseline()
     feature_stats = baseline.get("feature_stats", {})
 
-    # -----------------------------
-    # 1) Base price using market PPS
-    # -----------------------------
     pps = reference_pps(baseline, state, city)
     base_price = max(float(sqft), 0.0) * float(pps)
 
-    # -----------------------------
-    # 2) Build normalized signals
-    # -----------------------------
     bed_x_bath = (bed or 0.0) * (bath or 0.0)
     bath_per_bed = (bath / bed) if (bed and bed > 0) else 0.0
 
@@ -64,9 +57,6 @@ def estimate_price_value(
         "bath_per_bed": robust_norm(bath_per_bed, feature_stats.get("bath_per_bed", {})),
     }
 
-    # -----------------------------
-    # 3) SHAP-weighted normalized blend
-    # -----------------------------
     W = _weights_from_results(model_results)
     W = {k: v for k, v in W.items() if k in signals}
 
@@ -79,14 +69,11 @@ def estimate_price_value(
     else:
         price = base_price
 
-    # -----------------------------
-    # 4) Mild categorical uplift for state & city
-    # -----------------------------
     state_phi = float(W.get("state", 0.0))
     city_phi  = float(W.get("city", 0.0))
 
-    price *= (1.0 + state_phi * 0.08)  # ~4–7% effect for expensive states
-    price *= (1.0 + city_phi * 0.03)   # ~0.5–2% neighborhood effect
+    price *= (1.0 + state_phi * 0.08)
+    price *= (1.0 + city_phi * 0.03)
 
     return max(float(price), 10000.0)
 

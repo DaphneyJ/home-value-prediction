@@ -36,7 +36,6 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
     path = Path(path)
     cache_path = _cache_path_for(path)
 
-    # Always produce parquet cache if missing
     if cache_path.exists():
         logger.info(f"Loading from cached parquet: {cache_path}")
         df = pl.read_parquet(cache_path)
@@ -45,18 +44,16 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
         df = pl.read_csv(
             path,
             null_values=["", "null", "nan", "na", "none"],
-            infer_schema_length=5000,   # robust for large datasets
+            infer_schema_length=5000,
         )
         logger.info(f"Creating cache: {cache_path}")
         df.write_parquet(cache_path)
 
-    # ---- Validate into Pydantic Listing objects ----
     records: List[Listing] = []
     for row in df.to_dicts():
         try:
             records.append(Listing.model_validate(row))
         except Exception:
-            # silently skip malformed rows
             continue
 
     logger.info(f"Loaded {len(records):,} valid listings from {path}")
