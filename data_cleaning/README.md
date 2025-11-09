@@ -1,18 +1,9 @@
 # CSE-6242-Fall-2025-Project
-Source Location for all files related CSE 6242 Group Project
-
-## Setup
-1. Begin by cloning this repository to your local machine in a separate folder from other projects. 
-2. Open the project using an IDE of choice. (We used VSCode)
-3. Open a new terminal in you IDE. (We used GitBash)
-4. Create a virtual environment. `python -m venv cse6242` (Windows)
-5. Activate the environment using `source cse6242/Scripts/activate` (Windows)
-6. Install requirements inside the virtual environment. `pip install -r requirements.txt` (Windows)
 
 ## 1. Dataset Overview
 
 ### Dataset
-- **File:** `realtor-data.csv`  
+- **File:** `housing_data.csv`  
 - **Rows:** 2,226,382 entries  
 - **Columns:** 12  
 
@@ -73,6 +64,7 @@ Source Location for all files related CSE 6242 Group Project
 | longitude    | float    | Longitude coordinate       |
 | city         | string   | City name                  |
 | state        | string   | State name                 |
+| zip.         | string   | Postal Code                |
 | bed_x_bath   | float    | Interaction: `bed * bath`  |
 | population   | int      | Zip population             |
 | lot_sqft     | float    | Lot size in square feet    |

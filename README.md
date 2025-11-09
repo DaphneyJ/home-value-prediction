@@ -73,6 +73,7 @@ Source Location for all files related CSE 6242 Group Project
 | longitude    | float    | Longitude coordinate       |
 | city         | string   | City name                  |
 | state        | string   | State name                 |
+| zip          | string   | Postal Code                |
 | bed_x_bath   | float    | Interaction: `bed * bath`  |
 | population   | int      | Zip population             |
 | lot_sqft     | float    | Lot size in square feet    |
