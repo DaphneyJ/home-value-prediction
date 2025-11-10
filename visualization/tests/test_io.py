@@ -43,6 +43,9 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
     if cache_path.exists():
         logger.info(f"Loading listings from cached parquet: {cache_path}")
         df = pl.read_parquet(cache_path)
+        
+        if "zip" in df.columns:
+            df = df.with_columns(pl.col("zip").cast(pl.Utf8))
     else:
         logger.info(f"Loading listings CSV via Polars: {path}")
         df = pl.read_csv(
@@ -50,6 +53,10 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
             null_values=_MISSING_TOKENS,
             infer_schema_length=5000,
         )
+        
+        if "zip" in df.columns:
+            df = df.with_columns(pl.col("zip").cast(pl.Utf8))
+
         logger.info(f"Creating parquet cache: {cache_path}")
         df.write_parquet(str(cache_path))
 

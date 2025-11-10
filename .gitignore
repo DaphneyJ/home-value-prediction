@@ -8,3 +8,7 @@ __pycache__/
 *.sqlite3
 .DS_Store
 .ipynb_checkpoints/.DS_Store
+
+data_cleaning/data/final_clean_data.csv
+data_cleaning/data/housing_data.csv
+*.zip

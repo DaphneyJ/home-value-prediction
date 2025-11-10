@@ -9,9 +9,10 @@ from pathlib import Path
 from typing import List
 
 import polars as pl
+import zipfile
 
-from .config import CLEANED_PATH, MODEL_JSON_PATH
-from .models import Listing
+from visdash.config import CLEANED_PATH, MODEL_JSON_PATH, DATA_ZIP_PATH, DATA_CLEANING_DIR
+from visdash.models import Listing
 
 logger = logging.getLogger(__name__)
 
@@ -27,11 +28,6 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
     """
     Load cleaned listings as validated Pydantic Listing objects.
     Uses a Polars parquet cache for fast reload.
-
-    Returns
-    -------
-    List[Listing]
-        A list of validated Listing model instances.
     """
     path = Path(path)
     cache_path = _cache_path_for(path)
@@ -39,13 +35,35 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
     if cache_path.exists():
         logger.info(f"Loading from cached parquet: {cache_path}")
         df = pl.read_parquet(cache_path)
+
     else:
         logger.info(f"Loading CSV via Polars: {path}")
+        if not os.path.exists(CLEANED_PATH):
+            if os.path.exists(DATA_ZIP_PATH):
+                logger.warning(f"{CLEANED_PATH} not found; extracting from {DATA_ZIP_PATH}...")
+                with zipfile.ZipFile(DATA_ZIP_PATH, 'r') as z:
+                    z.extractall(os.path.dirname(DATA_CLEANING_DIR))
+            else:
+                raise FileNotFoundError(
+                    f"Neither {CLEANED_PATH} nor {DATA_ZIP_PATH} found.\n"
+                    f"Expected data in: {DATA_CLEANING_DIR}\n"
+                )
         df = pl.read_csv(
             path,
             null_values=["", "null", "nan", "na", "none"],
             infer_schema_length=5000,
+            dtypes={
+                "zip": pl.Utf8,
+            }
         )
+
+        if "zip" in df.columns:
+            df = df.with_columns(
+                pl.col("zip")
+                    .cast(pl.Utf8)
+                    .str.pad_start(5, "0")
+            )
+
         logger.info(f"Creating cache: {cache_path}")
         df.write_parquet(cache_path)
 
@@ -58,7 +76,6 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
 
     logger.info(f"Loaded {len(records):,} valid listings from {path}")
     return records
-
 
 @lru_cache(maxsize=4)
 def load_model_results(path: str = MODEL_JSON_PATH) -> dict:
