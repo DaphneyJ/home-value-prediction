@@ -1,6 +1,12 @@
 import os
-BASE_DIR = os.path.dirname(os.path.dirname(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
 
-CLEANED_PATH = os.path.join(DATA_DIR, "cleaned_data_large.csv")
-MODEL_JSON_PATH = os.path.join(DATA_DIR, "model_results.json")
+VIS_ROOT = os.path.dirname(os.path.dirname(__file__))  
+
+PROJECT_ROOT = os.path.dirname(VIS_ROOT)
+
+DATA_CLEANING_DIR = os.path.join(PROJECT_ROOT, "data_cleaning", "data")
+DATA_ZIP_PATH = os.path.join(PROJECT_ROOT, "data_cleaning", "Data.zip")
+
+CLEANED_PATH = os.path.join(DATA_CLEANING_DIR, "final_clean_data.csv")
+
+MODEL_JSON_PATH = os.path.join(VIS_ROOT, "data", "model_results.json")
