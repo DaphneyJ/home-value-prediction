@@ -38,6 +38,8 @@ class Listing(BaseModel):
 
     city: str
     state: str
+    
+    zip: Optional[str] = Field(default=None, alias="zip")
 
     bed_x_bath: Optional[int] = None
     population: int = Field(..., ge=0)
@@ -55,3 +57,14 @@ class Listing(BaseModel):
     @field_validator("bath", "latitude", "longitude", "lot_sqft", "bath_per_bed", mode="before")
     @classmethod
     def _v_floats(cls, v): return _coerce_float(v)
+    
+    @field_validator("zip", mode="before")
+    @classmethod
+    def _v_zip(cls, v):
+        if v is None:
+            return None
+        s = str(v).strip()
+        if not s:
+            return None
+        s = s.split(".")[0]
+        return s.zfill(5)

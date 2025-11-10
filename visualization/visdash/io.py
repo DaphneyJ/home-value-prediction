@@ -27,11 +27,6 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
     """
     Load cleaned listings as validated Pydantic Listing objects.
     Uses a Polars parquet cache for fast reload.
-
-    Returns
-    -------
-    List[Listing]
-        A list of validated Listing model instances.
     """
     path = Path(path)
     cache_path = _cache_path_for(path)
@@ -39,13 +34,25 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
     if cache_path.exists():
         logger.info(f"Loading from cached parquet: {cache_path}")
         df = pl.read_parquet(cache_path)
+
     else:
         logger.info(f"Loading CSV via Polars: {path}")
         df = pl.read_csv(
             path,
             null_values=["", "null", "nan", "na", "none"],
             infer_schema_length=5000,
+            dtypes={
+                "zip": pl.Utf8,
+            }
         )
+
+        if "zip" in df.columns:
+            df = df.with_columns(
+                pl.col("zip")
+                    .cast(pl.Utf8)
+                    .str.pad_start(5, "0")
+            )
+
         logger.info(f"Creating cache: {cache_path}")
         df.write_parquet(cache_path)
 
@@ -58,7 +65,6 @@ def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
 
     logger.info(f"Loaded {len(records):,} valid listings from {path}")
     return records
-
 
 @lru_cache(maxsize=4)
 def load_model_results(path: str = MODEL_JSON_PATH) -> dict:

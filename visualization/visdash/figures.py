@@ -12,7 +12,7 @@ def fig_scatter(dff: pd.DataFrame) -> go.Figure:
     data = dff.dropna(subset=["sqft", "price"])
     return px.scatter(
         data, x="sqft", y="price", color="state",
-        hover_data=[c for c in ["city", "zip_code", "bed", "bath"] if c in dff.columns],
+        hover_data=[c for c in ["city", "zip", "bed", "bath"] if c in dff.columns],
         title="Price vs Home Size (sqft)",
     )
 
@@ -147,7 +147,7 @@ def fig_actual_vs_predicted(dff: pd.DataFrame, model_results: dict) -> go.Figure
 
     fig = px.scatter(
         df, x="price", y="predicted", color="state",
-        hover_data=[c for c in ["city", "sqft", "bed", "bath"] if c in df.columns],
+        hover_data=[c for c in ["city", "zip", "sqft", "bed", "bath"] if c in df.columns],
         title="Actual vs Predicted Home Prices",
         labels={"price": "Actual Price ($)", "predicted": "Predicted Price ($)"},
         opacity=0.6,
@@ -189,7 +189,7 @@ def fig_regional_clustering(dff: pd.DataFrame, model_results: dict) -> go.Figure
     fig = px.scatter_mapbox(
         df, lat="latitude", lon="longitude",
         color="error_pct", size="sqft",
-        hover_data=[c for c in ["city", "state", "price", "predicted"] if c in df.columns],
+        hover_data=[c for c in ["city", "state", "zip", "price", "predicted"] if c in df.columns],
         color_continuous_scale="RdBu_r",
         mapbox_style="carto-positron",
         title="Regional Prediction Error Clustering",
