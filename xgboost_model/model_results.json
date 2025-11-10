@@ -1,10 +1,10 @@
 {
     "metrics": {
         "model": "XGBoost",
-        "timestamp": "2025-11-06T17:04:36.976578",
-        "r2": 0.8121137430744689,
-        "rmse": 93678.12010412727,
-        "mae": 68089.06206627771,
+        "timestamp": "2025-11-10T12:33:47.339652",
+        "r2": 0.8172143773542753,
+        "rmse": 92397.80960453862,
+        "mae": 66768.37798556351,
         "n_samples": 118636,
         "train_test_split": {
             "train_size": 0.8,
@@ -14,75 +14,81 @@
     "feature_importance": [
         {
             "feature": "bed",
-            "mean_shap": 0.0012405695160850883,
+            "mean_shap": 0.0012378183891996741,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "bath",
-            "mean_shap": 0.1676514744758606,
+            "mean_shap": 0.15143455564975739,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "sqft",
-            "mean_shap": 0.07062739878892899,
+            "mean_shap": 0.06229472905397415,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "latitude",
-            "mean_shap": 0.07073316723108292,
+            "mean_shap": 0.05625803396105766,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "longitude",
-            "mean_shap": 0.05702628940343857,
+            "mean_shap": 0.0320810005068779,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "city",
-            "mean_shap": 0.04964907467365265,
+            "mean_shap": 0.03626645728945732,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "state",
-            "mean_shap": 0.49450600147247314,
+            "mean_shap": 0.4903266727924347,
+            "direction": "positive",
+            "description": "TBD"
+        },
+        {
+            "feature": "zip",
+            "mean_shap": 0.09358358383178711,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "bed_x_bath",
-            "mean_shap": 0.04139084368944168,
+            "mean_shap": 0.03922034427523613,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "population",
-            "mean_shap": 0.009701580740511417,
+            "mean_shap": 0.007257009856402874,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "lot_sqft",
-            "mean_shap": 0.0033193386625498533,
+            "mean_shap": 0.0028222978580743074,
             "direction": "positive",
             "description": "TBD"
         },
         {
             "feature": "bath_per_bed",
-            "mean_shap": 0.034154217690229416,
+            "mean_shap": 0.027217542752623558,
             "direction": "positive",
             "description": "TBD"
         }
     ],
     "residual_analysis": {
-        "mean_error": 207.60558425562223,
-        "std_dev_error": 93677.89006038019,
-        "max_error": 730617.78125,
+        "mean_error": 281.100245676639,
+        "std_dev_error": 92397.38201036028,
+        "max_error": 740685.0625,
         "notes": "TBD"
     },
     "model_summary": {
@@ -96,6 +102,7 @@
             "longitude",
             "city",
             "state",
+            "zip",
             "bed_x_bath",
             "population",
             "lot_sqft",
