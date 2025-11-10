@@ -1,10 +1,10 @@
 {
     "metrics": {
         "model": "XGBoost",
-        "timestamp": "2025-11-10T12:33:47.339652",
-        "r2": 0.8172143773542753,
-        "rmse": 92397.80960453862,
-        "mae": 66768.37798556351,
+        "timestamp": "2025-11-10T17:02:22.707389",
+        "r2": 0.8371908742764549,
+        "rmse": 87202.72004430428,
+        "mae": 64774.76518040378,
         "n_samples": 118636,
         "train_test_split": {
             "train_size": 0.8,
@@ -14,82 +14,82 @@
     "feature_importance": [
         {
             "feature": "bed",
-            "mean_shap": 0.0012378183891996741,
+            "mean_shap": 0.0002761451178230345,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 0.0276%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "bath",
-            "mean_shap": 0.15143455564975739,
+            "mean_shap": 0.05332721024751663,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 5.3327%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "sqft",
-            "mean_shap": 0.06229472905397415,
+            "mean_shap": 0.023775948211550713,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 2.3776%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "latitude",
-            "mean_shap": 0.05625803396105766,
+            "mean_shap": 0.057748790830373764,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 5.7749%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "longitude",
-            "mean_shap": 0.0320810005068779,
+            "mean_shap": 0.06622656434774399,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 6.6227%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "city",
-            "mean_shap": 0.03626645728945732,
+            "mean_shap": 0.013521239161491394,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 1.3521%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "state",
-            "mean_shap": 0.4903266727924347,
+            "mean_shap": 0.7296739816665649,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 72.9674%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "zip",
-            "mean_shap": 0.09358358383178711,
+            "mean_shap": 0.01959066465497017,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 1.9591%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "bed_x_bath",
-            "mean_shap": 0.03922034427523613,
+            "mean_shap": 0.012192877940833569,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 1.2193%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "population",
-            "mean_shap": 0.007257009856402874,
+            "mean_shap": 0.011847671121358871,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 1.1848%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "lot_sqft",
-            "mean_shap": 0.0028222978580743074,
+            "mean_shap": 0.0008296560845337808,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 0.0830%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "bath_per_bed",
-            "mean_shap": 0.027217542752623558,
+            "mean_shap": 0.010989244095981121,
             "direction": "positive",
-            "description": "TBD"
+            "description": "The importance of this feature is 1.0989%, indicating a positive impact on the model's predictions."
         }
     ],
     "residual_analysis": {
-        "mean_error": 281.100245676639,
-        "std_dev_error": 92397.38201036028,
-        "max_error": 740685.0625,
-        "notes": "TBD"
+        "mean_error": 166.08130654935317,
+        "std_dev_error": 87202.56188968832,
+        "max_error": 737095.984375,
+        "notes": "A low mean error indicates that the model can both overestimate and underestimate the target variable. The standard deviation of the residuals show us the spread of the errors. The max error indicates the largest prediciton error made by the model, which can be used to assess potential outliers or areas where the model can be improved."
     },
     "model_summary": {
         "library": "xgboost==3.1.1",
@@ -109,9 +109,14 @@
             "bath_per_bed"
         ],
         "feature_engineering_notes": [
-            "Removed extreme outliers above $2M.",
-            "Applied log-transform on price for stability.",
-            "Scaled continuous variables using MinMaxScaler."
+            "Filtered dataset to include sold houses only.",
+            "Used Random Forest predictive imputation along with GridSearchCV for bed, bath, square footage, and acreage.",
+            "Removed outliers using IQR method -> (1.5 * (Q3 - Q1)) helps us focus on typical homes.",
+            "Added longitude and latitude based on zip code.",
+            "Added interaction terms for bed and bath: bed * bath, and bed / bath.",
+            "Assigned categorical data types to categorical features for optimized model training.",
+            "Categorical variables do not require encoding for XGBoost Regressor.",
+            "Continuous variables do not require scaling for XGBoost Regressor."
         ]
     }
 }

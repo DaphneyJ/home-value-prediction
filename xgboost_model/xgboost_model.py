@@ -14,6 +14,9 @@ from sklearn.model_selection import GridSearchCV
 
 class HousingPriceXGBoostModel:
     def __init__(self):
+        self.file_path = '../data_cleaning/Data.zip'
+        self.file_name = 'data/final_clean_data.csv'
+        self.data = pd.DataFrame()
         self.model: xgb.XGBRegressor
         self.X: pd.DataFrame
         self.y: pd.Series
@@ -35,13 +38,17 @@ class HousingPriceXGBoostModel:
             'gamma': [0, 0.1],
         }
 
+    def load_data(self):
+        with zipfile.ZipFile(self.file_path, 'r') as zip_file:
+            with zip_file.open(self.file_name) as csv_file:
+                self.data = pd.read_csv(csv_file, dtype={'zip': str})
+    
     def extract_features_and_target(self, df: pd.DataFrame, target_column: str):
         self.X = df.drop(
             target_column, 
             axis=1
             )
         self.y = df[target_column]
-        return self.X, self.y
 
     def convert_categoricals(self, categorical_columns: list):
         self.categorical_features = categorical_columns
@@ -56,19 +63,6 @@ class HousingPriceXGBoostModel:
             random_state=self.random_state
         )
         return X_train, X_test, y_train, y_test
-
-    def create_regression_matrices(self, X_train, X_test, y_train, y_test):
-        dtrain = xgb.DMatrix(
-            X_train, 
-            y_train, 
-            enable_categorical=True
-            )
-        dtest = xgb.DMatrix(
-            X_test, 
-            y_test, 
-            enable_categorical=True
-            )
-        return dtrain, dtest
 
     def train(self, X_train, y_train):
         self.model = xgb.XGBRegressor(**self.parameters, enable_categorical=True)
@@ -106,7 +100,6 @@ class HousingPriceXGBoostModel:
         self.mae = mae
         self.n_samples = len(y_real)
         self.residuals = y_real - y_pred
-        return True
 
     def hyperparameter_tuning(self, X, y, param_grid, cache_path="best_params.json"):
         if os.path.exists(cache_path):
@@ -125,16 +118,22 @@ class HousingPriceXGBoostModel:
             self.best_parameters.fit(X, y)
             print("Model fitted with cached parameters.")
             return
-            
+        
+        cpu_cores = os.cpu_count() or 2
+        threads = self.parameters.get('nthread', 1)
+        jobs = max(1, (cpu_cores - 1) // threads)
+        print(f"Starting hyperparameter tuning using {jobs} parallel jobs.")
         grid_search = GridSearchCV(
             estimator=xgb.XGBRegressor(**self.parameters, enable_categorical=True),
             param_grid=param_grid,
             scoring='neg_root_mean_squared_error',
             cv=5,
             verbose=1,
-            n_jobs=7
+            n_jobs=jobs
         )
+        print("Model created with best parameters from grid search. Fitting model...")
         grid_search.fit(X, y)
+        print("Model fitted with best parameters from grid search.")
         self.best_parameters = grid_search.best_estimator_
         return
     
@@ -183,16 +182,21 @@ class HousingPriceXGBoostModel:
                 "mean_error": float(np.mean(self.residuals)),
                 "std_dev_error": float(np.std(self.residuals)),
                 "max_error": float(np.max(np.abs(self.residuals))),
-                "notes": "TBD"
+                "notes": "A low mean error indicates that the model can both overestimate and underestimate the target variable. The standard deviation of the residuals show us the spread of the errors. The max error indicates the largest prediciton error made by the model, which can be used to assess potential outliers or areas where the model can be improved."
             },
             "model_summary": {
                 "library": f"xgboost=={xgb.__version__}",
                 "target_variable": "price",
                 "features_used": self.X.columns.tolist(),
                 "feature_engineering_notes": [
-                    "Removed extreme outliers above $2M.",
-                    "Applied log-transform on price for stability.", ### THESE WILL NEED TO BE UPDATED BASED ON WHAT IS ACTUALLY DONE
-                    "Scaled continuous variables using MinMaxScaler."
+                    "Filtered dataset to include sold houses only.",
+                    "Used Random Forest predictive imputation along with GridSearchCV for bed, bath, square footage, and acreage.",
+                    "Removed outliers using IQR method -> (1.5 * (Q3 - Q1)) helps us focus on typical homes.",
+                    "Added longitude and latitude based on zip code.",
+                    "Added interaction terms for bed and bath: bed * bath, and bed / bath.",
+                    "Assigned categorical data types to categorical features for optimized model training.",
+                    "Categorical variables do not require encoding for XGBoost Regressor.",
+                    "Continuous variables do not require scaling for XGBoost Regressor."
                 ]
             }
         }
@@ -207,7 +211,7 @@ class HousingPriceXGBoostModel:
                 "feature": feature,
                 "mean_shap": float(importance),
                 "direction": direction,
-                "description": "TBD"
+                "description": f"The importance of this feature is {importance*100:.4f}%, indicating a {direction} impact on the model's predictions."
             })
         summary["feature_importance"] = shap_values
         self.summary = summary
