@@ -42,6 +42,7 @@ class HousingPriceXGBoostModel:
         with zipfile.ZipFile(self.file_path, 'r') as zip_file:
             with zip_file.open(self.file_name) as csv_file:
                 self.data = pd.read_csv(csv_file, dtype={'zip': str})
+        self.data.drop(columns=['city_state'], inplace=True)
     
     def extract_features_and_target(self, df: pd.DataFrame, target_column: str):
         self.X = df.drop(
