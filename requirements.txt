@@ -7,4 +7,5 @@ statsmodels
 matplotlib
 seaborn
 ipykernel
+ipython
 supertree
