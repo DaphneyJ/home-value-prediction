@@ -119,7 +119,7 @@ class HousingPriceXGBoostModel:
             print("Model fitted with cached parameters.")
             return
         
-        cpu_cores = os.cpu_count() or 2
+        cpu_cores = os.cpu_count() or 1
         threads = self.parameters.get('nthread', 1)
         jobs = max(1, (cpu_cores - 1) // threads)
         print(f"Starting hyperparameter tuning using {jobs} parallel jobs.")
@@ -204,8 +204,8 @@ class HousingPriceXGBoostModel:
         shap_values = []
         for feature, importance, direction in zip(
             self.X.columns,
-            self.model.feature_importances_,
-            ["positive" if val > 0 else "negative" for val in self.model.feature_importances_]
+            self.best_parameters.feature_importances_,
+            ["positive" if val > 0 else "negative" for val in self.best_parameters.feature_importances_]
         ):
             shap_values.append({
                 "feature": feature,

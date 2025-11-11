@@ -1,10 +1,10 @@
 {
     "metrics": {
         "model": "XGBoost",
-        "timestamp": "2025-11-10T17:02:22.707389",
-        "r2": 0.8371908742764549,
-        "rmse": 87202.72004430428,
-        "mae": 64774.76518040378,
+        "timestamp": "2025-11-11T10:35:25.504796",
+        "r2": 0.8369339894578229,
+        "rmse": 87271.48838125651,
+        "mae": 64717.52355020482,
         "n_samples": 118636,
         "train_test_split": {
             "train_size": 0.8,
@@ -14,81 +14,81 @@
     "feature_importance": [
         {
             "feature": "bed",
-            "mean_shap": 0.0002761451178230345,
+            "mean_shap": 0.0020966315641999245,
             "direction": "positive",
-            "description": "The importance of this feature is 0.0276%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 0.2097%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "bath",
-            "mean_shap": 0.05332721024751663,
+            "mean_shap": 0.15830133855342865,
             "direction": "positive",
-            "description": "The importance of this feature is 5.3327%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 15.8301%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "sqft",
-            "mean_shap": 0.023775948211550713,
+            "mean_shap": 0.07350108027458191,
             "direction": "positive",
-            "description": "The importance of this feature is 2.3776%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 7.3501%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "latitude",
-            "mean_shap": 0.057748790830373764,
+            "mean_shap": 0.07656984776258469,
             "direction": "positive",
-            "description": "The importance of this feature is 5.7749%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 7.6570%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "longitude",
-            "mean_shap": 0.06622656434774399,
+            "mean_shap": 0.057357028126716614,
             "direction": "positive",
-            "description": "The importance of this feature is 6.6227%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 5.7357%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "city",
-            "mean_shap": 0.013521239161491394,
+            "mean_shap": 0.039649687707424164,
             "direction": "positive",
-            "description": "The importance of this feature is 1.3521%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 3.9650%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "state",
-            "mean_shap": 0.7296739816665649,
+            "mean_shap": 0.48630160093307495,
             "direction": "positive",
-            "description": "The importance of this feature is 72.9674%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 48.6302%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "zip",
-            "mean_shap": 0.01959066465497017,
+            "mean_shap": 0.021406671032309532,
             "direction": "positive",
-            "description": "The importance of this feature is 1.9591%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 2.1407%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "bed_x_bath",
-            "mean_shap": 0.012192877940833569,
+            "mean_shap": 0.04152891784906387,
             "direction": "positive",
-            "description": "The importance of this feature is 1.2193%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 4.1529%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "population",
-            "mean_shap": 0.011847671121358871,
+            "mean_shap": 0.012831248342990875,
             "direction": "positive",
-            "description": "The importance of this feature is 1.1848%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 1.2831%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "lot_sqft",
-            "mean_shap": 0.0008296560845337808,
+            "mean_shap": 0.0015101026510819793,
             "direction": "positive",
-            "description": "The importance of this feature is 0.0830%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 0.1510%, indicating a positive impact on the model's predictions."
         },
         {
             "feature": "bath_per_bed",
-            "mean_shap": 0.010989244095981121,
+            "mean_shap": 0.028945783153176308,
             "direction": "positive",
-            "description": "The importance of this feature is 1.0989%, indicating a positive impact on the model's predictions."
+            "description": "The importance of this feature is 2.8946%, indicating a positive impact on the model's predictions."
         }
     ],
     "residual_analysis": {
-        "mean_error": 166.08130654935317,
-        "std_dev_error": 87202.56188968832,
-        "max_error": 737095.984375,
+        "mean_error": 106.87194902624611,
+        "std_dev_error": 87271.42294397578,
+        "max_error": 748658.1875,
         "notes": "A low mean error indicates that the model can both overestimate and underestimate the target variable. The standard deviation of the residuals show us the spread of the errors. The max error indicates the largest prediciton error made by the model, which can be used to assess potential outliers or areas where the model can be improved."
     },
     "model_summary": {
