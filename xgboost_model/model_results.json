@@ -115,8 +115,8 @@
             "Added longitude and latitude based on zip code.",
             "Added interaction terms for bed and bath: bed * bath, and bed / bath.",
             "Assigned categorical data types to categorical features for optimized model training.",
-            "Categorical variables do not require encoding for XGBoost Regressor.",
-            "Continuous variables do not require scaling for XGBoost Regressor."
+            "Categorical variables did not require encoding for XGBoost Regressor.",
+            "Continuous variables did not require scaling for XGBoost Regressor."
         ]
     }
 }
