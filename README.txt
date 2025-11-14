@@ -1,10 +1,10 @@
 DESCRIPTION
 
-This package provides a comprehensive real estate price analysis and prediction system for the U.S. housing market. The project processes over 2.2 million housing records, applies advanced data cleaning and feature engineering techniques, and builds predictive models using XGBoost to estimate housing prices based on property characteristics and geographic location.
+This project is focused on analyzing the United States real estate market, creating a comprehensive price prediction tool, and integrating the data and model into an interactive application. Roughly 2 million housing records were processed, cleaned, and feature engineered to build a predictive model the XGBoost library.
 
-The system consists of three main components: (1) a data cleaning pipeline that handles missing values through predictive imputation, removes outliers, and engineers meaningful features including geographic coordinates, population data, and interaction terms; (2) machine learning models including XGBoost, Linear Regression, and Decision Tree implementations that predict housing prices with validated performance metrics; and (3) an interactive Dash-based web dashboard that visualizes price trends, geographic patterns, model performance metrics, and SHAP feature importance rankings.
+The project has three main components: (1) a data processing pipeline that imputes missing values through prediction techniques, eliminates outliers, and applies feature engineering including geographic coordinates, population data, and custom interaction terms; (2) machine learning models including XGBoost, Linear Regression, and Decision Tree designed to predict housing prices with validated performance metrics; and (3) an interactive Dash-based application that visualizes price distributions, location patterns, model performance metrics, and SHAP values.
 
-The project enables users to explore housing market dynamics, understand key price drivers, and make data-driven predictions for real estate valuation. It is designed for data analysts, real estate professionals, and researchers interested in housing market analysis.
+The project assists users in learning about the market dynamics, understand price influencers, and make data-driven predictions for real estate valuation.
 
 
 INSTALLATION
