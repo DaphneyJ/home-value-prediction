@@ -184,9 +184,9 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
         fig_line(trend_pd),
         fig_heatmap(dff_pd),
         metrics_view,
-        fi_fig,
         actual_pred_fig,
         cluster_fig,
+        fi_fig,
     )
 
 @app.callback(
