@@ -12,6 +12,7 @@ import polars as pl
 
 from visdash.config import CLEANED_PATH, MODEL_JSON_PATH
 from visdash.models import Listing
+from visdash.io import load_state_pps, load_city_pps, load_zip_pps
 
 logger = logging.getLogger(__name__)
 
@@ -82,3 +83,21 @@ def load_model_results(path: str = MODEL_JSON_PATH) -> dict:
         return {}
     with open(p, "r", encoding="utf-8") as f:
         return json.load(f)
+    
+def test_load_state_pps():
+    df = load_state_pps()
+    assert isinstance(df, pl.DataFrame)
+    assert "price_per_sqft" in df.columns
+    load_state_pps.cache_clear()
+
+def test_load_city_pps():
+    df = load_city_pps()
+    assert isinstance(df, pl.DataFrame)
+    assert "price_per_sqft" in df.columns
+    load_city_pps.cache_clear()
+
+def test_load_zip_pps():
+    df = load_zip_pps()
+    assert isinstance(df, pl.DataFrame)
+    assert "price_per_sqft" in df.columns
+    load_zip_pps.cache_clear()

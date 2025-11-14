@@ -4,7 +4,7 @@ from typing import Optional, Dict, Any
 import polars as pl
 from functools import lru_cache
 
-from .io import load_listings
+from .io import load_listings, load_state_pps, load_city_pps, load_zip_pps
 
 def listings_to_df(listings: list[dict]) -> pl.DataFrame:
     """
@@ -71,60 +71,118 @@ def _iqr(col: pl.Expr) -> pl.Expr:
 
 def compute_baseline_stats(df: pl.DataFrame) -> Dict[str, Any]:
     """
-    This is the *official* baseline used by predict.py.
+    Compute baseline feature medians/IQRs and load precomputed PPS values
+    from the provided CSV files (city, state, zip).
+
+    This replaces all median PPS computations previously done from df.
     """
+
     df = df.with_columns([
         (pl.col("bed") * pl.col("bath")).alias("bed_x_bath"),
-        (pl.when(pl.col("bed") > 0).then(pl.col("bath") / pl.col("bed")).otherwise(None)).alias("bath_per_bed"),
-        (pl.when(pl.col("sqft") > 0).then(pl.col("price") / pl.col("sqft")).otherwise(None)).alias("price_per_sqft"),
+        (pl.when(pl.col("bed") > 0)
+           .then(pl.col("bath") / pl.col("bed"))
+           .otherwise(None)
+        ).alias("bath_per_bed"),
+        (pl.when(pl.col("sqft") > 0)
+           .then(pl.col("price") / pl.col("sqft"))
+           .otherwise(None)
+        ).alias("price_per_sqft"),
     ])
 
-    features = ["bed","bath","sqft","latitude","longitude","population","lot_sqft","bed_x_bath","bath_per_bed"]
+    features = [
+        "bed", "bath", "sqft", "latitude", "longitude",
+        "population", "lot_sqft", "bed_x_bath", "bath_per_bed"
+    ]
     stats = {}
+
     for f in features:
         if f in df.columns:
             med = df.select(pl.col(f).median()).item()
-            iqr = df.select(_iqr(pl.col(f))).item()
-            stats[f] = {"median": float(med) if med is not None else 0.0,
-                        "iqr": float(iqr) if (iqr is not None and iqr > 0) else 1.0}
+            iqr = df.select(
+                pl.col(f).quantile(0.75, interpolation="nearest")
+                - pl.col(f).quantile(0.25, interpolation="nearest")
+            ).item()
 
-    overall_pps = float(df.select(pl.col("price_per_sqft").median()).item())
+            stats[f] = {
+                "median": float(med) if med is not None else 0.0,
+                "iqr": float(iqr) if (iqr is not None and iqr > 0) else 1.0,
+            }
+
+    state_df = load_state_pps()
+    city_df  = load_city_pps()
+    zip_df   = load_zip_pps()
 
     pps_by_state = {
-        r["state"]: float(r["pps"])
-        for r in (
-            df.drop_nulls(["state","price_per_sqft"])
-              .group_by("state")
-              .agg(pl.col("price_per_sqft").median().alias("pps"))
-              .iter_rows(named=True)
-        )
+        str(row["state"]): float(row["price_per_sqft"])
+        for row in state_df.iter_rows(named=True)
     }
 
-    pps_by_city = {
-        f"{r['state']}|{r['city']}": float(r["pps"])
-        for r in (
-            df.drop_nulls(["state","city","price_per_sqft"])
-              .group_by(["state","city"])
-              .agg(pl.col("price_per_sqft").median().alias("pps"))
-              .iter_rows(named=True)
-        )
+    city_lookup = {}
+
+    unique_city_state = (
+        df.select(["city", "state"])
+          .unique()
+          .to_dict(as_series=False)
+    )
+    city_to_state = dict(zip(unique_city_state["city"], unique_city_state["state"]))
+
+    # Populate city lookup
+    for row in city_df.iter_rows(named=True):
+        city = str(row["city"])
+        pps  = float(row["price_per_sqft"])
+
+        if city in city_to_state:
+            state = city_to_state[city]
+            key = f"{state}|{city}"
+            city_lookup[key] = pps
+
+    pps_by_city = city_lookup
+
+    pps_by_zip = {
+        str(row["zip"]).zfill(5): float(row["price_per_sqft"])
+        for row in zip_df.iter_rows(named=True)
     }
+
+    overall_pps = float(state_df["price_per_sqft"].median())
 
     return {
         "feature_stats": stats,
         "pps_overall": overall_pps,
         "pps_by_state": pps_by_state,
         "pps_by_city": pps_by_city,
+        "pps_by_zip": pps_by_zip,
     }
 
-def reference_pps(baseline: dict, state: str | None, city: str | None) -> float:
+def reference_pps(
+    baseline: dict,
+    state: str | None,
+    city: str | None,
+    zip: str | None = None,
+) -> float:
+    """
+    Determine the reference PPS value using the priority:
+    ZIP -> CITY -> STATE -> OVERALL.
+    """
+
+    # ZIP-LEVEL PRIORITY
+    if zip:
+        zip_str = str(zip).zfill(5)
+        if zip_str in baseline.get("pps_by_zip", {}):
+            return float(baseline["pps_by_zip"][zip_str])
+
+    # CITY-LEVEL PRIORITY
     if state and city:
         key = f"{state}|{city}"
         if key in baseline.get("pps_by_city", {}):
             return float(baseline["pps_by_city"][key])
-    if state and state in baseline.get("pps_by_state", {}):
+
+    # STATE-LEVEL PRIORITY
+    if state in baseline.get("pps_by_state", {}):
         return float(baseline["pps_by_state"][state])
+
+    # NATIONAL BASELINE
     return float(baseline.get("pps_overall", 200.0))
+
 
 
 def robust_norm(value: float | None, stats: dict) -> float:

@@ -55,3 +55,15 @@ def test_load_baseline_runs():
     baseline = load_baseline()
     assert "feature_stats" in baseline
     assert "pps_by_state" in baseline
+    assert "pps_by_state" in baseline
+    assert "pps_by_zip" in baseline
+
+def test_reference_pps_zip_priority():
+    baseline = {
+        "pps_overall": 200,
+        "pps_by_state": {"FL": 250},
+        "pps_by_city": {"FL|Miami": 300},
+        "pps_by_zip": {"33101": 500}
+    }
+
+    assert reference_pps(baseline, "FL", "Miami", zip="33101") == 500

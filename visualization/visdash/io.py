@@ -11,7 +11,15 @@ from typing import List
 import polars as pl
 import zipfile
 
-from visdash.config import CLEANED_PATH, MODEL_JSON_PATH, DATA_ZIP_PATH, DATA_CLEANING_DIR
+from visdash.config import (
+    CLEANED_PATH,
+    MODEL_JSON_PATH,
+    DATA_ZIP_PATH,
+    DATA_CLEANING_DIR,
+    STATE_PPS_PATH,
+    CITY_PPS_PATH,
+    ZIP_PPS_PATH,
+)
 from visdash.models import Listing
 
 logger = logging.getLogger(__name__)
@@ -22,6 +30,18 @@ _PARQUET_SUFFIX = ".fast.parquet"
 def _cache_path_for(csv_path: str | Path) -> Path:
     return Path(csv_path).with_suffix(_PARQUET_SUFFIX)
 
+def _ensure_extracted(path: str | Path):
+    """Ensure the CSV exists; if missing, try extracting Data.zip."""
+    if os.path.exists(path):
+        return
+    if os.path.exists(DATA_ZIP_PATH):
+        with zipfile.ZipFile(DATA_ZIP_PATH, 'r') as z:
+            z.extractall(os.path.dirname(DATA_CLEANING_DIR))
+    else:
+        raise FileNotFoundError(
+            f"Missing file: {path}\n"
+            f"Also could not find Data.zip at: {DATA_ZIP_PATH}"
+        )
 
 @lru_cache(maxsize=2)
 def load_listings(path: str = CLEANED_PATH) -> List[Listing]:
@@ -89,3 +109,18 @@ def load_model_results(path: str = MODEL_JSON_PATH) -> dict:
 
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+    
+@lru_cache(maxsize=2)
+def load_state_pps(path: str | Path = STATE_PPS_PATH) -> pl.DataFrame:
+    _ensure_extracted(path)
+    return pl.read_csv(path)
+
+@lru_cache(maxsize=2)
+def load_city_pps(path: str | Path = CITY_PPS_PATH) -> pl.DataFrame:
+    _ensure_extracted(path)
+    return pl.read_csv(path)
+
+@lru_cache(maxsize=2)
+def load_zip_pps(path: str | Path = ZIP_PPS_PATH) -> pl.DataFrame:
+    _ensure_extracted(path)
+    return pl.read_csv(path)
