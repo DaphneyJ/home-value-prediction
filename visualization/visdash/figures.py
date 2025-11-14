@@ -78,15 +78,25 @@ def fig_feature_importance(model_results: dict) -> go.Figure:
     if not feats:
         return go.Figure()
     df = pd.DataFrame(feats)
-    if "feature" not in df.columns or "mean_abs_shap" not in df.columns:
+
+    if "mean_abs_shap" in df.columns:
+        shap_col = "mean_abs_shap"
+    elif "mean_shap" in df.columns:
+        shap_col = "mean_shap"
+    else:
         return go.Figure()
-    df = df.sort_values("mean_abs_shap", ascending=False)
+
+    if "feature" not in df.columns:
+        return go.Figure()
+
+    df = df.sort_values(shap_col, ascending=False)
+
     return px.bar(
         df,
         x="feature",
-        y="mean_abs_shap",
+        y=shap_col,
         title="Feature Importance (mean |SHAP|)",
-        labels={"feature": "Feature", "mean_abs_shap": "Mean |SHAP|"},
+        labels={"feature": "Feature", shap_col: "Mean |SHAP|"},
     )
 
 def render_model_metrics(model_results: dict):

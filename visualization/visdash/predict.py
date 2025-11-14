@@ -8,7 +8,7 @@ def _weights_from_results(model_results: Dict[str, Any]) -> Dict[str, float]:
     feats = model_results.get("feature_importance", []) or []
     used = set((model_results.get("model_summary") or {}).get("features_used", []))
     return {
-        f["feature"]: float(f.get("mean_abs_shap", 0.0))
+        f["feature"]: float(f.get("mean_shap", 0.0))
         for f in feats
         if f.get("feature") in used
     }

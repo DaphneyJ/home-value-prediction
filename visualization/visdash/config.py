@@ -9,4 +9,4 @@ DATA_ZIP_PATH = os.path.join(PROJECT_ROOT, "data_cleaning", "Data.zip")
 
 CLEANED_PATH = os.path.join(DATA_CLEANING_DIR, "final_clean_data.csv")
 
-MODEL_JSON_PATH = os.path.join(VIS_ROOT, "data", "model_results.json")
+MODEL_JSON_PATH = os.path.join(PROJECT_ROOT, "xgboost_model", "model_results.json")
