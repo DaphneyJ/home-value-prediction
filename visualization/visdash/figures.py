@@ -95,8 +95,8 @@ def fig_feature_importance(model_results: dict) -> go.Figure:
         df,
         x="feature",
         y=shap_col,
-        title="Feature Importance (mean |SHAP|)",
-        labels={"feature": "Feature", shap_col: "Mean |SHAP|"},
+        title="Feature Importance (mean SHAP)",
+        labels={"feature": "Feature", shap_col: "Mean SHAP"},
     )
 
 def render_model_metrics(model_results: dict):
