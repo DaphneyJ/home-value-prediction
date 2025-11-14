@@ -42,9 +42,9 @@ def _model_results_basic():
     return {
         "metrics": {"rmse": 1000, "mae": 500, "r2": 0.8765},
         "feature_importance": [
-            {"feature": "house_size", "mean_abs_shap": 0.8},
-            {"feature": "bed",        "mean_abs_shap": 0.2},
-            {"feature": "bath",       "mean_abs_shap": 0.4},
+            {"feature": "house_size", "mean_shap": 0.8},
+            {"feature": "bed",        "mean_shap": 0.2},
+            {"feature": "bath",       "mean_shap": 0.4},
         ],
         "model_summary": {"features_used": ["house_size", "bed", "bath"]},
     }
@@ -54,9 +54,9 @@ def _mock_model_results_for_eval():
         "metrics": {"rmse": 80000, "mae": 60000, "r2": 0.72},
         "model_summary": {"features_used": ["sqft", "state", "city"]},
         "feature_importance": [
-            {"feature": "sqft", "mean_abs_shap": 0.4},
-            {"feature": "state", "mean_abs_shap": 0.5},
-            {"feature": "city", "mean_abs_shap": 0.1},
+            {"feature": "sqft", "mean_shap": 0.4},
+            {"feature": "state", "mean_shap": 0.5},
+            {"feature": "city", "mean_shap": 0.1},
         ],
     }
 
