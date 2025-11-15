@@ -1,23 +1,22 @@
 DESCRIPTION
 
-This project is focused on analyzing the United States real estate market, creating a comprehensive price prediction tool, and integrating the data and model into an interactive application. Roughly 2 million housing records were processed, cleaned, and feature engineered to build a predictive model the XGBoost library.
+This project is focused on analyzing the United States real estate market, creating a comprehensive price prediction tool, and integrating the data and model into an interactive application. Roughly 2 million housing records were processed, cleaned, and feature engineered to build a predictive model using the XGBoost library.
 
 The project has three main components: (1) a data processing pipeline that imputes missing values through prediction techniques, eliminates outliers, and applies feature engineering including geographic coordinates, population data, and custom interaction terms; (2) machine learning models including XGBoost, Linear Regression, and Decision Tree designed to predict housing prices with validated performance metrics; and (3) an interactive Dash-based application that visualizes price distributions, location patterns, model performance metrics, and SHAP values.
 
 The project assists users in learning about the market dynamics, understand price influencers, and make data-driven predictions for real estate valuation.
 
-
 INSTALLATION
 
-Prerequisites: Python 3.11 or 3.12 is recommended for this project.
+Prerequisites: Python 3.11, 3.12, or higher is recommended for this project.
 
-1. Clone or download this repository to your local machine in a separate folder.
+1. Download the CODE folder to your local machine.
 
-2. Open the project using an IDE of your choice (VSCode recommended).
+2. Navigate to and open the CODE folder using an IDE of choice (VSCode recommended).
 
 3. Open a terminal in your IDE (GitBash recommended for Windows).
 
-4. Create a Python virtual environment:
+4. Create a Python virtual environment at the project's root directory:
    python -m venv cse6242
 
 5. Activate the virtual environment:
@@ -29,7 +28,7 @@ Prerequisites: Python 3.11 or 3.12 is recommended for this project.
 6. Install required packages:
    pip install -r requirements.txt
 
-7. Verify installation by checking that key packages are installed:
+7. (Optional) Verify installation by checking that key packages are installed:
    - pandas, numpy, scikit-learn, xgboost for ML models
    - dash, plotly, polars for visualization
    - jupyter, ipykernel for notebook analysis
@@ -61,29 +60,27 @@ To run the interactive web dashboard:
 4. Open your web browser and navigate to:
    http://127.0.0.1:8050/
 
-5. Use the dashboard controls to:
-   - Select states from the dropdown menu
-   - Filter by price range and minimum bedrooms using sliders
-   - Explore multiple tabs for different visualizations (scatter plots, bar charts, correlations, trends, model insights)
+5. Use the dashboard controls to interact with the user interface:
+   - Adjust the state, price, bedroom, etc. filters to explore housing market trends.
+   - Use the pricing prediction tool to predict the price of a home with custom characteristics.
 
 To run the XGBoost model training:
 
 1. Navigate to the xgboost_model directory:
    cd xgboost_model
 
-2. Open and run the Jupyter notebook:
+2. Open and run the Jupyter notebook (make sure the proper kernel is selected):
    jupyter notebook xgboost_analysis.ipynb
 
 3. To view the XGBoost decision tree visualization:
-   Open xgboost_tree.html in your web browser
-   This file contains an interactive visualization of the trained tree structure
+   Open xgboost_tree.html in your web browser.
 
 To explore alternative models (Decision Tree, Linear Regression):
 
 1. Navigate to the alternative_models directory:
    cd alternative_models
 
-2. Open the desired notebook in Jupyter:
+2. Open and run the desired notebook in Jupyter (make sure the proper kernel is selected):
    jupyter notebook decision_tree.ipynb
    jupyter notebook linear_regression.ipynb
 
@@ -92,5 +89,5 @@ To run the data cleaning pipeline:
 1. Navigate to the data_cleaning directory:
    cd data_cleaning
 
-2. Open and run the Jupyter notebook:
+2. Open and run the Jupyter notebook (make sure the proper kernel is selected):
    jupyter notebook data-cleaning.ipynb
