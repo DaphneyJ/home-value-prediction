@@ -120,6 +120,10 @@ app.layout = html.Div([
                     ),
                     html.Br(),
                     
+                    html.Label("ZIP Code:"),
+                    dcc.Input(id='sim-zip', type='text', placeholder="e.g., 33101", style={'width':'100%'}),
+                    html.Br(), html.Br(),
+                    
                     html.Br(), html.Button("Estimate Price", id='predict-button', n_clicks=0),
                     html.Div(id='predicted-price-output', style={'marginTop':'20px','fontSize':'20px','fontWeight':'bold'})
                 ], style={'maxWidth':'400px'})
@@ -201,22 +205,18 @@ def update_dashboard(states, reset_clicks, price_range, min_beds):
     Input('sim-lon','value'),
     Input('sim-state','value'),
     Input('sim-city','value'),
+    Input('sim-zip','value'),
 )
-def predict_home_value(n_clicks, bed, bath, size, lot_sqft, population, lat, lon, state, city):
+def predict_home_value(n_clicks, bed, bath, size, lot_sqft, population, lat, lon, state, city, zip_code):
 
     if not n_clicks or not model_results:
         return ""
 
     return estimate_price_label(
-        bed=bed,
-        bath=bath,
-        sqft=size,
-        latitude=lat,
-        longitude=lon,
-        population=population,
-        lot_sqft=lot_sqft,
-        state=state,
-        city=city,
+        bed=bed, bath=bath, sqft=size, latitude=lat,
+        longitude=lon, population=population,
+        lot_sqft=lot_sqft, state=state, city=city,
+        zip=zip_code,
         model_results=model_results
     )
 
