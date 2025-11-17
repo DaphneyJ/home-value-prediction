@@ -1,6 +1,14 @@
 # CSE-6242-Fall-2025-Project
 Source Location for all files related CSE 6242 Group Project
 
+## Project Objective
+
+Our project aims to predict real estate prices using housing listings scraped from Realtor.com (posted on kaggle). 
+Our goal is to model the factors that drive home values using features such as location, square footage, number of beds/baths, and lot size.
+We implemented a full machine learning pipeline including data cleaning, feature engineering, and modeling to predict sale prices. 
+The pipeline feeds into an interactive D3.js visualization that allows users to explore predicted vs actual pricing trends by city, square footage, and other metrics. 
+
+
 ## Setup
 1. Begin by cloning this repository to your local machine in a separate folder from other projects. 
 2. Open the project using an IDE of choice. (We used VSCode)
@@ -8,6 +16,7 @@ Source Location for all files related CSE 6242 Group Project
 4. Create a virtual environment. `python -m venv cse6242` (Windows)
 5. Activate the environment using `source cse6242/Scripts/activate` (Windows)
 6. Install requirements inside the virtual environment. `pip install -r requirements.txt` (Windows)
+
 
 ## 1. Dataset Overview
 
@@ -78,3 +87,11 @@ Source Location for all files related CSE 6242 Group Project
 | population   | int      | Zip population             |
 | lot_sqft     | float    | Lot size in square feet    |
 | bath_per_bed | float    | Ratio: `bath / bed`        |
+
+
+## Team Members
+- Tyson Tran (Data Cleaning, Feature Engineering)
+- Daphney Jacques (Data Pipeline, Data Processing)
+- Daniel Sos (Modeling, Deployment, Infrastructure)
+- Sunjay Kolakeri (Visualization, Front-End)
+- John Miles (Project Management, Documentation, Integration)
