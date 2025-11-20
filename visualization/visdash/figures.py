@@ -37,13 +37,24 @@ def fig_corr(dff: pd.DataFrame) -> go.Figure:
         fig = go.Figure()
         fig.add_annotation(text="Not enough numeric features for correlations.", showarrow=False)
         return fig
+
     corr = dff[cols].corr(numeric_only=True)
-    return ff.create_annotated_heatmap(
+
+    fig = ff.create_annotated_heatmap(
         z=np.round(corr.values, 2),
         x=list(corr.columns),
         y=list(corr.index),
         colorscale="Blues",
     )
+
+    fig.update_layout(
+        title="Feature Correlation Heatmap",
+        xaxis_title="Features",
+        yaxis_title="Features",
+        margin=dict(l=40, r=40, t=60, b=40),
+    )
+
+    return fig
 
 def fig_line(trend_df: pd.DataFrame) -> go.Figure:
     fig = go.Figure(
@@ -78,15 +89,25 @@ def fig_feature_importance(model_results: dict) -> go.Figure:
     if not feats:
         return go.Figure()
     df = pd.DataFrame(feats)
-    if "feature" not in df.columns or "mean_abs_shap" not in df.columns:
+
+    if "mean_abs_shap" in df.columns:
+        shap_col = "mean_abs_shap"
+    elif "mean_shap" in df.columns:
+        shap_col = "mean_shap"
+    else:
         return go.Figure()
-    df = df.sort_values("mean_abs_shap", ascending=False)
+
+    if "feature" not in df.columns:
+        return go.Figure()
+
+    df = df.sort_values(shap_col, ascending=False)
+
     return px.bar(
         df,
         x="feature",
-        y="mean_abs_shap",
-        title="Feature Importance (mean |SHAP|)",
-        labels={"feature": "Feature", "mean_abs_shap": "Mean |SHAP|"},
+        y=shap_col,
+        title="Feature Importance (mean SHAP)",
+        labels={"feature": "Feature", shap_col: "Mean SHAP"},
     )
 
 def render_model_metrics(model_results: dict):
@@ -131,7 +152,9 @@ def fig_actual_vs_predicted(dff: pd.DataFrame, model_results: dict) -> go.Figure
             bed=r.get("bed", 0), bath=r.get("bath", 0), sqft=r.get("sqft", 0),
             lot_sqft=r.get("lot_sqft", 0), population=r.get("population", 0),
             latitude=r.get("latitude", 0), longitude=r.get("longitude", 0),
-            state=r.get("state"), city=r.get("city"), model_results=model_results
+            state=r.get("state"), city=r.get("city"),
+            zip=r.get("zip"),
+            model_results=model_results
         ),
         axis=1,
     )
@@ -179,7 +202,9 @@ def fig_regional_clustering(dff: pd.DataFrame, model_results: dict) -> go.Figure
             bed=r.get("bed", 0), bath=r.get("bath", 0), sqft=r.get("sqft", 0),
             lot_sqft=r.get("lot_sqft", 0), population=r.get("population", 0),
             latitude=r.get("latitude", 0), longitude=r.get("longitude", 0),
-            state=r.get("state"), city=r.get("city"), model_results=model_results
+            state=r.get("state"), city=r.get("city"),
+            zip=r.get("zip"),
+            model_results=model_results
         ),
         axis=1,
     )

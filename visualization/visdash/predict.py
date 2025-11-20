@@ -8,7 +8,7 @@ def _weights_from_results(model_results: Dict[str, Any]) -> Dict[str, float]:
     feats = model_results.get("feature_importance", []) or []
     used = set((model_results.get("model_summary") or {}).get("features_used", []))
     return {
-        f["feature"]: float(f.get("mean_abs_shap", 0.0))
+        f["feature"]: float(f.get("mean_shap", 0.0))
         for f in feats
         if f.get("feature") in used
     }
@@ -34,12 +34,13 @@ def estimate_price_value(
     longitude: float,
     state: str | None,
     city: str | None,
+    zip: str | None,
     model_results: Dict[str, Any],
 ) -> float:
     baseline = load_baseline()
     feature_stats = baseline.get("feature_stats", {})
 
-    pps = reference_pps(baseline, state, city)
+    pps = reference_pps(baseline, state, city, zip)
     base_price = max(float(sqft), 0.0) * float(pps)
 
     bed_x_bath = (bed or 0.0) * (bath or 0.0)
@@ -71,9 +72,11 @@ def estimate_price_value(
 
     state_phi = float(W.get("state", 0.0))
     city_phi  = float(W.get("city", 0.0))
+    zip_phi = float(W.get("zip", 0.0))
 
     price *= (1.0 + state_phi * 0.08)
     price *= (1.0 + city_phi * 0.03)
+    price *= (1.0 + zip_phi * 0.02)
 
     return max(float(price), 10000.0)
 
