@@ -58,7 +58,7 @@ To run the interactive web dashboard:
 5. Open your web browser and go to:
        http://127.0.0.1:8050/
 
-5. The displayed dashboard includes interactive components such as
+6. The displayed dashboard includes interactive components such as
 - Scatter plots for price vs. home size
 - Bar charts of median listing price by state
 - Heatmaps of feature correlations
