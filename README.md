@@ -119,6 +119,7 @@ To run the interactive web dashboard:
 | population   | int      | Zip population             |
 | lot_sqft     | float    | Lot size in square feet    |
 | bath_per_bed | float    | Ratio: `bath / bed`        |
+| city_state   | string   | Combined City, State name  |
 
 
 ## Team Members
