@@ -1,23 +1,34 @@
+Team 30 - Unbiased Housing Price Prediction
+
 DESCRIPTION
 
-This project is focused on analyzing the United States real estate market, creating a comprehensive price prediction tool, and integrating the data and model into an interactive application. Roughly 2 million housing records were processed, cleaned, and feature engineered to build a predictive model using the XGBoost library.
+This project's objectives are to improve transparency, fairness, and interpretability in US real estate price prediction. Traditional platforms such as Zillow's Zestimate
+can often be biased on using proprietary models that lack transparency for data analysis in the housing market. This can lead to skepticism and promote historical bias towards
+individuals and communities based on housing arrangements, especially in communicites that undergo complex inequity. This project aims to address issues in this area by providing 
+an open, data-driven platform solution for housing interpretability and evaluation. 
 
-The project has three main components: (1) a data processing pipeline that imputes missing values through prediction techniques, eliminates outliers, and applies feature engineering including geographic coordinates, population data, and custom interaction terms; (2) machine learning models including XGBoost, Linear Regression, and Decision Tree designed to predict housing prices with validated performance metrics; and (3) an interactive Dash-based application that visualizes price distributions, location patterns, model performance metrics, and SHAP values.
+This project utilized a dataset of over two million US housing records and fed it into a data pipeline that performs cleaning, cleansing, and feature engineered additions to be
+trained on predictive machine learning models to provide weights used to evaluate which features most influence housing prices and trends in the market. 
 
-The project assists users in learning about the market dynamics, understand price influencers, and make data-driven predictions for real estate valuation.
+The insights are displayed on an interactive web based dashboard that visualizes market patterns, feature correlation, model performance, and more. Users can interact with the
+dashboard to explore trends and predictions in the US real estate market and can be used to draw conclusions of bias in this field. 
 
 INSTALLATION
 
-Prerequisites: Python 3.11, 3.12, or higher is recommended for this project.
+Prerequisites: Python 3.11 or higher.
 
 1. Download the CODE folder to your local machine.
 
-2. Navigate to and open the CODE folder using an IDE of choice (VSCode recommended).
+2. Open a terminal in the CODE directory.
 
 3. Open a terminal in your IDE (GitBash recommended for Windows).
 
 4. Create a Python virtual environment at the project's root directory:
    python -m venv cse6242
+
+   (Optional – Conda alternative)
+       conda create -n visdash python=3.11 -y
+       conda activate visdash
 
 5. Activate the virtual environment:
    Windows (GitBash): source cse6242/Scripts/activate
@@ -28,41 +39,34 @@ Prerequisites: Python 3.11, 3.12, or higher is recommended for this project.
 6. Install required packages:
    pip install -r requirements.txt
 
-7. (Optional) Verify installation by checking that key packages are installed:
-   - pandas, numpy, scikit-learn, xgboost for ML models
-   - dash, plotly, polars for visualization
-   - jupyter, ipykernel for notebook analysis
-
-8. (Optional) For VSCode users: Install the Jupyter extension for an enhanced notebook experience.
+7. (Optional) For VSCode users: Install the Jupyter extension for an enhanced notebook experience.
    You can run notebooks via command line without this extension, but it provides better integration.
 
-Note: When opening Jupyter notebooks, make sure to select the Python kernel from your virtual environment (cse6242).
-In VSCode, click "Select Kernel" in the top-right corner and choose the cse6242 environment.
-In Jupyter Notebook browser interface, select "Kernel" > "Change kernel" > "cse6242".
-
+Note: When opening Jupyter notebooks, ensure the “cse6242” environment is selected as the kernel.
 
 EXECUTION
 
 To run the interactive web dashboard:
 
-1. Ensure your virtual environment is activated:
-   Windows (GitBash): source cse6242/Scripts/activate
-   Windows (Command Prompt): cse6242\Scripts\activate.bat
-   Windows (PowerShell): cse6242\Scripts\Activate.ps1
-   Mac/Linux: source cse6242/bin/activate
-
 2. Navigate to the visualization directory:
-   cd visualization
+       cd visualization
 
-3. Run the Dash application:
-   python app.py
+3. Ensure package is installed in editable mode:
+       pip install -e .
 
-4. Open your web browser and navigate to:
-   http://127.0.0.1:8050/
+4. Start the Dash application:
+       python app.py
 
-5. Use the dashboard controls to interact with the user interface:
-   - Adjust the state, price, bedroom, etc. filters to explore housing market trends.
-   - Use the pricing prediction tool to predict the price of a home with custom characteristics.
+5. Open your web browser and go to:
+       http://127.0.0.1:8050/
+
+5. The displayed dashboard includes interactive components such as
+- Scatter plots for price vs. home size
+- Bar charts of median listing price by state
+- Heatmaps of feature correlations
+- Trend lines for price patterns
+- Model Diagnostics and SHAP feature importance.
+- Filters by state, price range, bedrooms, and more.
 
 To run the XGBoost model training:
 
