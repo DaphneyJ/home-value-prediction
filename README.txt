@@ -15,7 +15,7 @@ dashboard to explore trends and predictions in the US real estate market and can
 
 INSTALLATION
 
-Prerequisites: Python 3.11 or higher.
+Prerequisites: Python 3.11. Do NOT use higher - it will install packages but fail at runtime. 
 
 1. Download the CODE folder to your local machine.
 
@@ -26,15 +26,12 @@ Prerequisites: Python 3.11 or higher.
 4. Create a Python virtual environment at the project's root directory:
    python -m venv cse6242
 
-   (Optional – Conda alternative)
-       conda create -n visdash python=3.11 -y
-       conda activate visdash
-
 5. Activate the virtual environment:
    Windows (GitBash): source cse6242/Scripts/activate
    Windows (Command Prompt): cse6242\Scripts\activate.bat
    Windows (PowerShell): cse6242\Scripts\Activate.ps1
    Mac/Linux: source cse6242/bin/activate
+   * Note that Virtualenv inherits the system Python by default. Users must create the environment explicitly with Python 3.11.
 
 6. Upgrade Pip & Install required packages:
    pip install --upgrade pip
@@ -52,7 +49,7 @@ To run the interactive web dashboard:
 2. Navigate to the visualization directory:
        cd visualization
 
-3. Ensure package is installed in editable mode:
+3. Ensure package is installed in editable mode. Be sure that pip install -r requirements.txt has been ran prior:
        pip install -e .
 
 4. Start the Dash application:
