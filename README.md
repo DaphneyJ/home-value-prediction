@@ -20,7 +20,7 @@ The pipeline feeds into an interactive Dash Plotly visualization that allows use
 - Windows (Command Prompt): `cse6242\Scripts\activate.bat`
 - Windows (PowerShell): `cse6242\Scripts\Activate.ps1`
 - Mac/Linux: `source cse6242/bin/activate`
-- * Note that Virtualenv inherits the system Python by default. Users must create the environment explicitly with Python 3.11.
+- * Note that Virtualenv inherits the system Python by default for Mac/Linux users. Users must create the environment explicitly with Python 3.11.
 6. Upgrade Pip & Install required packages:
    `pip install --upgrade pip`
    `pip install -r requirements.txt`
