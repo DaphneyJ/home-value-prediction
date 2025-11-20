@@ -36,7 +36,8 @@ Prerequisites: Python 3.11 or higher.
    Windows (PowerShell): cse6242\Scripts\Activate.ps1
    Mac/Linux: source cse6242/bin/activate
 
-6. Install required packages:
+6. Upgrade Pip & Install required packages:
+   pip install --upgrade pip
    pip install -r requirements.txt
 
 7. (Optional) For VSCode users: Install the Jupyter extension for an enhanced notebook experience.
