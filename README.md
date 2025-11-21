@@ -11,18 +11,19 @@ The pipeline feeds into an interactive Dash Plotly visualization that allows use
 
 ## Setup
 - **Prerequisites:** Python 3.11 ONLY
+    - Download Python 3.11 either at the [website](https://www.python.org/downloads/) or using `conda install python=3.11`
 1. Begin by cloning this repository to your local machine in a separate folder from other projects. 
 2. Open the project using an IDE of choice. (We used VSCode)
 3. Open a new terminal in you IDE. (We used GitBash)
-4. Create a virtual environment. `python -m venv cse6242` (Windows)
+4. Create a virtual environment. `python3.11 -m venv cse6242` or `py -3.11 -m venv cse6242` (Windows)
 5. Activate the environment
-- Windows (GitBash): source `cse6242/Scripts/activate`
+- Windows (GitBash): `source cse6242/Scripts/activate`
 - Windows (Command Prompt): `cse6242\Scripts\activate.bat`
 - Windows (PowerShell): `cse6242\Scripts\Activate.ps1`
 - Mac/Linux: `source cse6242/bin/activate`
 - * Note that Virtualenv inherits the system Python by default for Mac/Linux users. Users must create the environment explicitly with Python 3.11.
-6. Upgrade Pip & Install required packages:
-   `pip install --upgrade pip`
+6. Upgrade Pip & Install required packages - this will take a while:
+   `pip install --upgrade pip` &
    `pip install -r requirements.txt`
 
 ## To Run the Interactive Dashboard
@@ -48,6 +49,28 @@ To run the interactive web dashboard:
 - Model Diagnostics and SHAP feature importance.
 - Filters by state, price range, bedrooms, and more.
 
+## To Run the XGBoost or Alternative Models
+To run these Machine Learning models:
+
+1. Ensure that the Jupyter notebook extension is enabled in your choice of IDE and also run the following script to register the kernel `python -m ipykernel install --user --name=cse6242 --display-name "Python 3.11 (cse6242)"`.
+
+2. Navigate to the specific model directory:
+       `cd alternative_models` or 
+       `cd xgboost_model`
+
+3. In the terminal, run the following:
+       `jupyer notebook`
+
+4. Open the web browser and go to: `http://localhost:8888/tree?`
+
+5. Select the appropriate Jupyter notebook by double-clicking on the file.
+
+6. Select the kernel named "Python 3.11 (cse6242)".
+
+7. In the "Run" tab, click on "Run All Cells" and wait for the kernel to finish before looking at the output.
+    - The XGBoost model uses the cached hyper-tuned parameters from the initial tuning due to the full process taking ~ 1 hour.
+    - If you prefer to run the full process, simply delete the `best_params.json` file, but be aware, this will take a long time. We tried to further optimize but that would require GPU-enabled devices when most of us had CPU devices.
+8. [OPTIONAL] To view the XGBoost tree, close the Jupyter notebook, and in the terminal inside the `xgboost_model` directory run `start xgboost_tree.html`. The tree will take a few minutes to load.
 
 ## 1. Dataset Overview
 

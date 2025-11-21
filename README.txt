@@ -24,7 +24,7 @@ Prerequisites: Python 3.11. Do NOT use higher - it will install packages but fai
 3. Open a terminal in your IDE (GitBash recommended for Windows).
 
 4. Create a Python virtual environment at the project's root directory:
-   python -m venv cse6242
+   python3.11 -m venv cse6242 or py -3.11 -m venv cse6242
 
 5. Activate the virtual environment:
    Windows (GitBash): source cse6242/Scripts/activate
@@ -40,7 +40,8 @@ Prerequisites: Python 3.11. Do NOT use higher - it will install packages but fai
 7. (Optional) For VSCode users: Install the Jupyter extension for an enhanced notebook experience.
    You can run notebooks via command line without this extension, but it provides better integration.
 
-Note: When opening Jupyter notebooks, ensure the “cse6242” environment is selected as the kernel.
+Note: When opening Jupyter notebooks, ensure the “cse6242” environment is selected as the kernel. To register this environment, run the following command:
+   python -m ipykernel install --user --name=cse6242 --display-name "Python 3.11 (cse6242)"
 
 EXECUTION
 
@@ -68,23 +69,24 @@ To run the interactive web dashboard:
 
 To run the XGBoost model training:
 
-1. Navigate to the xgboost_model directory:
-   cd xgboost_model
+1. Navigate to the specific model directory:
+      cd alternative_models or cd xgboost_model
 
-2. Open and run the Jupyter notebook (make sure the proper kernel is selected):
-   jupyter notebook xgboost_analysis.ipynb
+2. In the terminal, run the following:
+      jupyer notebook
 
-3. To view the XGBoost decision tree visualization:
-   Open xgboost_tree.html in your web browser.
+3. Open the web browser and go to http://localhost:8888/tree?
 
-To explore alternative models (Decision Tree, Linear Regression):
+4. Select the appropriate Jupyter notebook by double-clicking on the file.
 
-1. Navigate to the alternative_models directory:
-   cd alternative_models
+5. Select the kernel named "Python 3.11 (cse6242)".
 
-2. Open and run the desired notebook in Jupyter (make sure the proper kernel is selected):
-   jupyter notebook decision_tree.ipynb
-   jupyter notebook linear_regression.ipynb
+6. In the "Run" tab, click on "Run All Cells" and wait for the kernel to finish before looking at the output.
+    - The XGBoost model uses the cached hyper-tuned parameters from the initial tuning due to the full process taking ~ 1 hour.
+    - If you prefer to run the full process, simply delete the "best_params.json" file, but be aware, this will take a long time. 
+      We tried to further optimize but that would require GPU-enabled devices when most of us had CPU devices.
+7. [OPTIONAL] To view the XGBoost tree, close the Jupyter notebook, and in the terminal inside the "xgboost_model" directory run: start xgboost_tree.html. 
+   The tree will take a few minutes to load.
 
 To run the data cleaning pipeline:
 
