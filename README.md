@@ -6,23 +6,78 @@ Source Location for all files related CSE 6242 Group Project
 Our project aims to predict real estate prices using housing listings scraped from Realtor.com (posted on kaggle). 
 Our goal is to model the factors that drive home values using features such as location, square footage, number of beds/baths, and lot size.
 We implemented a full machine learning pipeline including data cleaning, feature engineering, and modeling to predict sale prices. 
-The pipeline feeds into an interactive D3.js visualization that allows users to explore predicted vs actual pricing trends by city, square footage, and other metrics. 
+The pipeline feeds into an interactive Dash Plotly visualization that allows users to explore predicted vs actual pricing trends by city, square footage, and other metrics. 
 
 
 ## Setup
+- **Prerequisites:** Python 3.11 ONLY
+    - Download Python 3.11 either at the [website](https://www.python.org/downloads/) or using `conda install python=3.11`
 1. Begin by cloning this repository to your local machine in a separate folder from other projects. 
 2. Open the project using an IDE of choice. (We used VSCode)
 3. Open a new terminal in you IDE. (We used GitBash)
-4. Create a virtual environment. `python -m venv cse6242` (Windows)
-5. Activate the environment using `source cse6242/Scripts/activate` (Windows)
-6. Install requirements inside the virtual environment. `pip install -r requirements.txt` (Windows)
+4. Create a virtual environment. `python3.11 -m venv cse6242` or `py -3.11 -m venv cse6242` (Windows)
+5. Activate the environment
+- Windows (GitBash): `source cse6242/Scripts/activate`
+- Windows (Command Prompt): `cse6242\Scripts\activate.bat`
+- Windows (PowerShell): `cse6242\Scripts\Activate.ps1`
+- Mac/Linux: `source cse6242/bin/activate`
+- * Note that Virtualenv inherits the system Python by default for Mac/Linux users. Users must create the environment explicitly with Python 3.11.
+6. Upgrade Pip & Install required packages - this will take a while:
+   `pip install --upgrade pip` &
+   `pip install -r requirements.txt`
 
+## To Run the Interactive Dashboard
+To run the interactive web dashboard:
+
+1. Navigate to the visualization directory:
+       `cd visualization`
+
+2. Ensure package is installed in editable mode. Be sure that pip install -r requirements.txt has been ran prior:
+       `pip install -e .`
+
+3. Start the Dash application:
+       `python app.py`
+
+4. Open your web browser and go to:
+       `http://127.0.0.1:8050/`
+
+5. The displayed dashboard includes interactive components such as
+- Scatter plots for price vs. home size
+- Bar charts of median listing price by state
+- Heatmaps of feature correlations
+- Trend lines for price patterns
+- Model Diagnostics and SHAP feature importance.
+- Filters by state, price range, bedrooms, and more.
+
+## To Run the XGBoost or Alternative Models
+To run these Machine Learning models:
+
+1. Ensure that the Jupyter notebook extension is enabled in your choice of IDE and also run the following script to register the kernel `python -m ipykernel install --user --name=cse6242 --display-name "Python 3.11 (cse6242)"`.
+
+2. Navigate to the specific model directory:
+       `cd alternative_models` or 
+       `cd xgboost_model`
+
+3. In the terminal, run the following:
+       `jupyer notebook`
+
+4. Open the web browser and go to: `http://localhost:8888/tree?`
+
+5. Select the appropriate Jupyter notebook by double-clicking on the file.
+
+6. Select the kernel named "Python 3.11 (cse6242)".
+
+7. In the "Run" tab, click on "Run All Cells" and wait for the kernel to finish before looking at the output.
+    - The XGBoost model uses the cached hyper-tuned parameters from the initial tuning due to the full process taking ~ 1 hour.
+    - If you prefer to run the full process, simply delete the `best_params.json` file, but be aware, this will take a long time. We tried to further optimize but that would require GPU-enabled devices when most of us had CPU devices.
+8. [OPTIONAL] To view the XGBoost tree, close the Jupyter notebook, and in the terminal inside the `xgboost_model` directory run `start xgboost_tree.html`. The tree will take a few minutes to load.
 
 ## 1. Dataset Overview
 
 ### Dataset
 - **File:** `realtor-data.csv`  
 - **Rows:** 2,226,382 entries  
+- **Cleaned Rows:** 593,176 entries
 - **Columns:** 12  
 
 #### Column Descriptions
@@ -87,6 +142,7 @@ The pipeline feeds into an interactive D3.js visualization that allows users to 
 | population   | int      | Zip population             |
 | lot_sqft     | float    | Lot size in square feet    |
 | bath_per_bed | float    | Ratio: `bath / bed`        |
+| city_state   | string   | Combined City, State name  |
 
 
 ## Team Members
