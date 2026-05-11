@@ -16,7 +16,7 @@ The pipeline feeds into an interactive Dash Plotly visualization that allows use
 2. Open the project using an IDE of choice. (We used VSCode)
 3. Open a new terminal in you IDE. (We used GitBash)
 4. Create a virtual environment. `python3.11 -m venv cse6242` or `py -3.11 -m venv cse6242` (Windows)
-5. Activate the environment
+5. Activate the environment.
 - Windows (GitBash): `source cse6242/Scripts/activate`
 - Windows (Command Prompt): `cse6242\Scripts\activate.bat`
 - Windows (PowerShell): `cse6242\Scripts\Activate.ps1`
